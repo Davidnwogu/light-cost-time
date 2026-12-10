@@ -1,0 +1,39 @@
+package com.davidnwogu.costtime.settings
+
+import com.davidnwogu.costtime.core.PaySettings
+import com.davidnwogu.costtime.core.PayType
+import com.davidnwogu.costtime.core.SettingsDraft
+import com.davidnwogu.costtime.fakes.FakeSettingsStore
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.math.BigDecimal
+
+private val monthly = PaySettings(PayType.MONTHLY, BigDecimal("2200"), BigDecimal("8"), 5)
+
+class SettingsModelTest {
+    @Test fun loadsExisting() = runTest {
+        val m = SettingsModel(FakeSettingsStore(monthly)); m.load()
+        assertEquals(SettingsDraft.from(monthly), m.draft.value)
+    }
+
+    @Test fun defaultsOnFirstRun() = runTest {
+        val m = SettingsModel(FakeSettingsStore(null)); m.load()
+        assertEquals(SettingsDraft(), m.draft.value); assertFalse(m.canSave.value)
+    }
+
+    @Test fun saveWritesStore() = runTest {
+        val store = FakeSettingsStore(null); val m = SettingsModel(store); m.load()
+        m.setPayType(PayType.HOURLY); m.setAmount("17.50"); m.setHoursPerDay("12")
+        assertTrue(m.canSave.value); assertTrue(m.save())
+        assertEquals(PaySettings(PayType.HOURLY, BigDecimal("17.50"), BigDecimal("12")), store.settings)
+    }
+
+    @Test fun invalidDoesNotSave() = runTest {
+        val store = FakeSettingsStore(null); val m = SettingsModel(store); m.load()
+        m.setAmount("0"); assertFalse(m.save()); assertNull(store.settings)
+    }
+}

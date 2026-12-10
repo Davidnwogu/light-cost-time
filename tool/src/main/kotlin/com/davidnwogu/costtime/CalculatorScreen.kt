@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewModelScope
 import com.davidnwogu.costtime.calc.CalculatorModel
 import com.davidnwogu.costtime.calc.NumberPad
+import com.davidnwogu.costtime.settings.SettingsScreen
 import com.davidnwogu.costtime.core.decimalSeparator
 import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
@@ -40,7 +41,7 @@ class CalculatorViewModel(val model: CalculatorModel) : LightViewModel<Unit>() {
     }
 
     private fun openSettings(screen: SimpleLightScreen<Unit>) {
-        // TODO(Task 6): screen.navigateTo { SettingsScreen(it) }
+        screen.navigateTo<Unit>({ SettingsScreen(it) })
     }
 }
 
@@ -54,10 +55,6 @@ class CalculatorScreen(sealedActivity: SealedLightActivity) :
     override fun createViewModel() = CalculatorViewModel(
         CalculatorModel(AppGraph.settingsStore(lightContext.dataStore), Locale.getDefault())
     )
-
-    private fun openSettings() {
-        // TODO(Task 6): navigateTo { SettingsScreen(it) }
-    }
 
     @Composable
     override fun Content() {
@@ -73,7 +70,7 @@ class CalculatorScreen(sealedActivity: SealedLightActivity) :
                     center = LightTopBarCenter.Text("Cost in time"),
                     rightButton = LightBarButton.LightIcon(
                         icon = LightIcons.SETTINGS,
-                        onClick = { openSettings() },
+                        onClick = { navigateTo<Unit>({ SettingsScreen(it) }) },
                     ),
                 )
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 1f.gridUnitsAsDp())) {
