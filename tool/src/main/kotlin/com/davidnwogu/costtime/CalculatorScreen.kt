@@ -67,6 +67,7 @@ class CalculatorScreen(sealedActivity: SealedLightActivity) :
                     .background(LightThemeTokens.colors.background),
             ) {
                 LightTopBar(
+                    leftButton = LightBarButton.LightIcon(icon = LightIcons.BACK, onClick = { goBack(null) }),
                     center = LightTopBarCenter.Text("Cost in time"),
                     rightButton = LightBarButton.LightIcon(
                         icon = LightIcons.SETTINGS,

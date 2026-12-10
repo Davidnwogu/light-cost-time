@@ -49,7 +49,7 @@ fun formatPriceDisplay(text: String, locale: Locale): String {
     val grouped = integer.reversed().chunked(3).joinToString(symbols.groupingSeparator.toString()).reversed()
     val fraction = if (dot >= 0) symbols.decimalSeparator + text.substring(dot + 1) else ""
     val symbol = try {
-        Currency.getInstance(locale).getSymbol(locale)
+        Currency.getInstance(locale)?.getSymbol(locale)
     } catch (e: IllegalArgumentException) {
         null
     }

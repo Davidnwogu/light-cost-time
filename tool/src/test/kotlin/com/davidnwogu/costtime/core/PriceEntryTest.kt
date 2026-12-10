@@ -31,6 +31,9 @@ class PriceEntryTest {
         assertEquals("$ 0.", formatPriceDisplay("0.", Locale.US))
     }
     @Test fun displayGermany() = assertEquals("€ 1.299,5", formatPriceDisplay("1299.5", Locale.GERMANY))
+    @Test fun displayCountryWithoutCurrency() {
+        assertEquals("1,299.5", formatPriceDisplay("1299.5", Locale("en", "AQ")))
+    }
     @Test fun displayNoCurrency() = assertEquals("1,299.5", formatPriceDisplay("1299.5", Locale.ROOT))
     @Test fun separators() {
         assertEquals('.', decimalSeparator(Locale.US)); assertEquals(',', decimalSeparator(Locale.GERMANY))

@@ -42,4 +42,21 @@ class CalculatorModelTest {
         store.settings = PaySettings(PayType.HOURLY, BigDecimal("17.50"), BigDecimal("8")); m.reload()
         assertEquals("$ 120", m.ui.value.priceDisplay); assertEquals("6 h 51 min", m.ui.value.result)
     }
+
+    @Test fun firstRunThenSavedSettings() = runTest {
+        val store = FakeSettingsStore(null); val m = CalculatorModel(store, Locale.US)
+        m.reload()
+        assertTrue(m.ui.value.needsSetup)
+        store.settings = monthly
+        assertFalse(m.reload())
+        assertFalse(m.ui.value.needsSetup)
+        listOf(D1, D2, D0).forEach(m::press)
+        assertEquals("1 day 1 h 27 min", m.ui.value.result)
+    }
+
+    @Test fun tinyAmountDoesNotCrash() = runTest {
+        val tiny = PaySettings(PayType.HOURLY, BigDecimal("1E-10"), BigDecimal("8"))
+        val m = CalculatorModel(FakeSettingsStore(tiny), Locale.US); m.reload()
+        repeat(9) { m.press(D5) }; assertNull(m.ui.value.result)
+    }
 }

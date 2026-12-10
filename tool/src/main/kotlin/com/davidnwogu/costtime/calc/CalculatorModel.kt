@@ -49,7 +49,11 @@ class CalculatorModel(
         val s = settings
         val amount = entry.amount
         val result = if (s != null && amount != null) {
-            formatWorkTime(workMinutes(amount, s), s.hoursPerDay)
+            try {
+                formatWorkTime(workMinutes(amount, s), s.hoursPerDay)
+            } catch (e: ArithmeticException) {
+                null
+            }
         } else {
             null
         }

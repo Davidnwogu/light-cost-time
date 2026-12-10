@@ -70,6 +70,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
     override fun Content() {
         val themeColors by LightThemeController.colors.collectAsState()
         val draft by viewModel.model.draft.collectAsState()
+        val amountInvalid by viewModel.model.amountInvalid.collectAsState()
         val canSave by viewModel.model.canSave.collectAsState()
         val model = viewModel.model
         val amountLabel =
@@ -106,6 +107,13 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
                         placeholder = "0",
                         onClick = { edit(amountLabel, draft.amountText, model::setAmount) },
                     )
+                    if (amountInvalid) {
+                        LightText(
+                            text = "Type digits only, e.g. 2200 or 2200.50",
+                            variant = LightTextVariant.Detail,
+                            lighten = true,
+                        )
+                    }
                     LightTextField(
                         label = "Hours per workday / shift",
                         value = draft.hoursPerDayText,

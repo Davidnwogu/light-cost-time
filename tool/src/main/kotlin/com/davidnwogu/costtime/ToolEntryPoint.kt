@@ -1,26 +1,22 @@
 package com.davidnwogu.costtime
 
-import android.util.Log
 import com.thelightphone.sdk.EntryPoint
 import com.thelightphone.sdk.LightEntryPoint
 import com.thelightphone.sdk.shared.LightServerData
 import kotlinx.coroutines.flow.StateFlow
 
+/** Cost Time is fully offline: no server registration or push handling. */
 @EntryPoint
 object ToolEntryPoint : LightEntryPoint {
-    // called when Tool first launches, use to initialize dependencies etc
     override suspend fun onToolCreate(
         serverData: StateFlow<LightServerData?>,
     ) {
-        serverData.collect {
-            // this is where you'd send push credentials up to your app server
-            Log.d("ToolEntryPoint", "Current LightOS registration data: $it")
-        }
+        // Nothing to initialise.
     }
 
     override suspend fun onPushNotification(
         data: ByteArray,
     ) {
-        Log.d("ToolEntryPoint", "received push notification: $data")
+        // No push notifications.
     }
 }

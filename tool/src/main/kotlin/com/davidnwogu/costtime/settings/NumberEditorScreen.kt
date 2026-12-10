@@ -34,6 +34,7 @@ class NumberEditorScreen(
                 onBack = { goBack(null) },
                 modifier = Modifier.background(LightThemeTokens.colors.background),
                 autoCapitalize = false,
+                singleLine = true,
             )
         }
     }

@@ -7,17 +7,27 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.davidnwogu.costtime.core.PaySettings
 import com.davidnwogu.costtime.core.PayType
+import com.davidnwogu.costtime.core.SettingsDraft
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 
 class DataStoreSettingsStore(private val dataStore: DataStore<Preferences>) : SettingsStore {
-    override suspend fun load(): PaySettings? {
+    override suspend fun load(): PaySettings? = try {
         val p = dataStore.data.first()
         val payType = p[PAY_TYPE]?.let { name -> PayType.entries.firstOrNull { it.name == name } }
-            ?: return null
-        val amount = p[AMOUNT]?.toBigDecimalOrNull() ?: return null
-        val hours = p[HOURS_PER_DAY]?.toBigDecimalOrNull() ?: return null
-        val days = p[DAYS_PER_WEEK] ?: return null
-        return PaySettings(payType, amount, hours, days)
+        val amount = p[AMOUNT]?.toBigDecimalOrNull()
+        val hours = p[HOURS_PER_DAY]?.toBigDecimalOrNull()
+        val days = p[DAYS_PER_WEEK]
+        if (payType == null || amount == null || hours == null || days == null) {
+            null
+        } else {
+            // Re-validate stored ranges; a hand-edited or corrupt value must not crash callers.
+            SettingsDraft.from(PaySettings(payType, amount, hours, days)).toSettings()
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
     }
 
     override suspend fun save(settings: PaySettings) {
