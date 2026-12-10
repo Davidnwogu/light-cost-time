@@ -3,23 +3,46 @@ package com.davidnwogu.costtime
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewModelScope
+import com.davidnwogu.costtime.calc.CalculatorModel
+import com.davidnwogu.costtime.calc.NumberPad
+import com.davidnwogu.costtime.core.decimalSeparator
 import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
+import com.thelightphone.sdk.SimpleLightScreen
+import com.thelightphone.sdk.ui.LightBarButton
+import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.LightTheme
 import com.thelightphone.sdk.ui.LightThemeController
 import com.thelightphone.sdk.ui.LightThemeTokens
+import com.thelightphone.sdk.ui.LightTopBar
+import com.thelightphone.sdk.ui.LightTopBarCenter
+import com.thelightphone.sdk.ui.gridUnitsAsDp
+import kotlinx.coroutines.launch
+import java.util.Locale
 
-class CalculatorViewModel : LightViewModel<Unit>()
+class CalculatorViewModel(val model: CalculatorModel) : LightViewModel<Unit>() {
+    override fun onScreenShow(screen: SimpleLightScreen<Unit>) {
+        super.onScreenShow(screen)
+        viewModelScope.launch {
+            if (model.reload()) openSettings(screen)
+        }
+    }
+
+    private fun openSettings(screen: SimpleLightScreen<Unit>) {
+        // TODO(Task 6): screen.navigateTo { SettingsScreen(it) }
+    }
+}
 
 @InitialScreen
 class CalculatorScreen(sealedActivity: SealedLightActivity) :
@@ -28,19 +51,51 @@ class CalculatorScreen(sealedActivity: SealedLightActivity) :
     override val viewModelClass: Class<CalculatorViewModel>
         get() = CalculatorViewModel::class.java
 
-    override fun createViewModel() = CalculatorViewModel()
+    override fun createViewModel() = CalculatorViewModel(
+        CalculatorModel(AppGraph.settingsStore(lightContext.dataStore), Locale.getDefault())
+    )
+
+    private fun openSettings() {
+        // TODO(Task 6): navigateTo { SettingsScreen(it) }
+    }
 
     @Composable
     override fun Content() {
         val themeColors by LightThemeController.colors.collectAsState()
+        val ui by viewModel.model.ui.collectAsState()
         LightTheme(colors = themeColors) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(LightThemeTokens.colors.background)
-                    .padding(32.dp)
+                    .background(LightThemeTokens.colors.background),
             ) {
-                LightText(text = "Cost in time", variant = LightTextVariant.Heading)
+                LightTopBar(
+                    center = LightTopBarCenter.Text("Cost in time"),
+                    rightButton = LightBarButton.LightIcon(
+                        icon = LightIcons.SETTINGS,
+                        onClick = { openSettings() },
+                    ),
+                )
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 1f.gridUnitsAsDp())) {
+                    LightText(text = ui.priceDisplay, variant = LightTextVariant.Heading)
+                    if (ui.needsSetup) {
+                        LightText(
+                            text = "Set your pay in ⚙",
+                            variant = LightTextVariant.Copy,
+                            lighten = true,
+                        )
+                    } else {
+                        LightText(
+                            text = ui.result?.let { "$it of work" } ?: " ",
+                            variant = LightTextVariant.Copy,
+                        )
+                    }
+                }
+                NumberPad(
+                    decimalSeparator = decimalSeparator(Locale.getDefault()),
+                    onKey = viewModel.model::press,
+                    modifier = Modifier.weight(1f).padding(1f.gridUnitsAsDp()),
+                )
             }
         }
     }
