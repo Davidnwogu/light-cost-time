@@ -37,16 +37,25 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(val model: SettingsModel) : LightViewModel<Unit>() {
     private var loaded = false
 
+    // goBack pops whatever screen is on top, so only leave while this one is showing.
+    private var visible = false
+
     override fun onScreenShow(screen: SimpleLightScreen<Unit>) {
         super.onScreenShow(screen)
+        visible = true
         // Shown again after the number editor closes: load once so edits aren't overwritten.
         if (loaded) return
         loaded = true
         viewModelScope.launch { model.load() }
     }
 
+    override fun onScreenHide(screen: SimpleLightScreen<Unit>) {
+        super.onScreenHide(screen)
+        visible = false
+    }
+
     fun save(onDone: () -> Unit) {
-        viewModelScope.launch { if (model.save()) onDone() }
+        viewModelScope.launch { if (model.save() && visible) onDone() }
     }
 }
 
@@ -60,6 +69,8 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
         SettingsViewModel(SettingsModel(AppGraph.settingsStore(lightContext.dataStore)))
 
     private fun edit(label: String, current: String, onResult: (String) -> Unit) {
+        // While a save is being written, stay here so the save can close this screen.
+        if (viewModel.model.saving.value) return
         navigateTo(
             screenFactory = { NumberEditorScreen(it, label, current) },
             resultCallback = { onResult(it) },
@@ -72,6 +83,8 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
         val draft by viewModel.model.draft.collectAsState()
         val amountInvalid by viewModel.model.amountInvalid.collectAsState()
         val canSave by viewModel.model.canSave.collectAsState()
+        val saving by viewModel.model.saving.collectAsState()
+        val saveFailed by viewModel.model.saveFailed.collectAsState()
         val model = viewModel.model
         val amountLabel =
             if (draft.payType == PayType.MONTHLY) "Monthly net salary" else "Hourly net rate"
@@ -90,11 +103,17 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
                     center = LightTopBarCenter.Text("Settings"),
                     rightButton = LightBarButton.Text(
                         text = "Save",
-                        enabled = canSave,
+                        enabled = canSave && !saving,
                         onClick = { viewModel.save { goBack(null) } },
                     ),
                 )
                 Column(modifier = Modifier.padding(horizontal = 1f.gridUnitsAsDp())) {
+                    if (saveFailed) {
+                        LightText(
+                            text = "Couldn't save your settings. Try again.",
+                            variant = LightTextVariant.Detail,
+                        )
+                    }
                     PayTypeRow("Monthly net salary", draft.payType == PayType.MONTHLY) {
                         model.setPayType(PayType.MONTHLY)
                     }

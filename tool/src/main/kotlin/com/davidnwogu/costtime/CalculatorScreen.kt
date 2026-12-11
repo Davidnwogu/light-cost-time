@@ -36,11 +36,21 @@ import kotlinx.coroutines.launch
 import java.util.Locale
 
 class CalculatorViewModel(val model: CalculatorModel) : LightViewModel<Unit>() {
+    // Set from show/hide: if the user already left (e.g. tapped Settings) while settings were
+    // loading, don't push a second screen on top of theirs.
+    private var visible = false
+
     override fun onScreenShow(screen: SimpleLightScreen<Unit>) {
         super.onScreenShow(screen)
+        visible = true
         viewModelScope.launch {
-            if (model.reload()) openSettings(screen)
+            if (model.reload() && visible) openSettings(screen)
         }
+    }
+
+    override fun onScreenHide(screen: SimpleLightScreen<Unit>) {
+        super.onScreenHide(screen)
+        visible = false
     }
 
     private fun openSettings(screen: SimpleLightScreen<Unit>) {

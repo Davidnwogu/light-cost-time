@@ -148,7 +148,9 @@ abstract class UploadToolTask : DefaultTask() {
     private fun localIpHost(ip: String) = "${ip.replace(".", "-")}.my.local-ip.co"
 
     private fun baseUrl() =
-        baseUrlOverride.orNull?.trimEnd('/', '#')
+        // The Tool Manager's address may be copied with its "#<key>" fragment; drop it, or the
+        // API path would land inside the fragment and every request would go to "/".
+        baseUrlOverride.orNull?.substringBefore('#')?.trimEnd('/')
             ?: "https://${localIpHost(ipAddress.get())}:${port.get()}"
 
     // The server has no idea what an "Authorization: Bearer" header is - every /api/ request
