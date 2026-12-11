@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+enum class SaveState { IDLE, SAVING, FAILED }
+
 class SettingsModel(private val store: SettingsStore) {
     private val _draft = MutableStateFlow(SettingsDraft())
     val draft: StateFlow<SettingsDraft> = _draft.asStateFlow()
@@ -18,13 +20,12 @@ class SettingsModel(private val store: SettingsStore) {
     private val _amountInvalid = MutableStateFlow(false)
     val amountInvalid: StateFlow<Boolean> = _amountInvalid.asStateFlow()
 
-    private val _saving = MutableStateFlow(false)
-    /** True while a save is being written; the screen blocks further edits and saves meanwhile. */
-    val saving: StateFlow<Boolean> = _saving.asStateFlow()
-
-    private val _saveFailed = MutableStateFlow(false)
-    /** True after the store refused a valid draft; cleared by the next edit or save attempt. */
-    val saveFailed: StateFlow<Boolean> = _saveFailed.asStateFlow()
+    private val _saveState = MutableStateFlow(SaveState.IDLE)
+    /**
+     * SAVING while a save is being written (the screen blocks edits and saves meanwhile);
+     * FAILED after the store refused a valid draft, until the next edit or save attempt.
+     */
+    val saveState: StateFlow<SaveState> = _saveState.asStateFlow()
 
     suspend fun load() {
         val existing = try {
@@ -44,27 +45,26 @@ class SettingsModel(private val store: SettingsStore) {
 
     /** Returns true if the draft was valid and saved; false otherwise (including store failure). */
     suspend fun save(): Boolean {
-        if (_saving.value) return false
+        if (_saveState.value == SaveState.SAVING) return false
         val settings = _draft.value.toSettings() ?: return false
-        _saveFailed.value = false
-        _saving.value = true
+        _saveState.value = SaveState.SAVING
         return try {
             store.save(settings)
+            _saveState.value = SaveState.IDLE
             true
         } catch (e: CancellationException) {
+            _saveState.value = SaveState.IDLE
             throw e
         } catch (e: Exception) {
-            _saveFailed.value = true
+            _saveState.value = SaveState.FAILED
             false
-        } finally {
-            _saving.value = false
         }
     }
 
     private fun update(transform: (SettingsDraft) -> SettingsDraft) {
         val next = transform(_draft.value)
         _draft.value = next
-        _saveFailed.value = false
+        if (_saveState.value == SaveState.FAILED) _saveState.value = SaveState.IDLE
         _canSave.value = next.toSettings() != null
         _amountInvalid.value = next.amountText.isNotBlank() && !next.amountValid
     }

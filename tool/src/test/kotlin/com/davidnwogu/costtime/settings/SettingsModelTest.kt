@@ -3,7 +3,6 @@ package com.davidnwogu.costtime.settings
 import com.davidnwogu.costtime.core.PaySettings
 import com.davidnwogu.costtime.core.PayType
 import com.davidnwogu.costtime.core.SettingsDraft
-import com.davidnwogu.costtime.data.SettingsStore
 import com.davidnwogu.costtime.fakes.FakeSettingsStore
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -47,17 +46,14 @@ class SettingsModelTest {
     }
 
     @Test fun storeFailureIsReportedAndClearedByEdit() = runTest {
-        val failing = object : SettingsStore {
-            override suspend fun load(): PaySettings? = null
-            override suspend fun save(settings: PaySettings) = throw java.io.IOException("disk full")
-        }
+        val failing = FakeSettingsStore(saveError = java.io.IOException("disk full"))
         val m = SettingsModel(failing); m.load(); m.setAmount("2200")
-        assertFalse(m.save()); assertTrue(m.saveFailed.value); assertFalse(m.saving.value)
-        m.setAmount("2300"); assertFalse(m.saveFailed.value)
+        assertFalse(m.save()); assertEquals(SaveState.FAILED, m.saveState.value)
+        m.setAmount("2300"); assertEquals(SaveState.IDLE, m.saveState.value)
     }
 
     @Test fun invalidDraftIsNotReportedAsStoreFailure() = runTest {
         val m = SettingsModel(FakeSettingsStore(null)); m.load()
-        assertFalse(m.save()); assertFalse(m.saveFailed.value)
+        assertFalse(m.save()); assertEquals(SaveState.IDLE, m.saveState.value)
     }
 }

@@ -7,11 +7,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.viewModelScope
 import com.davidnwogu.costtime.calc.CalculatorModel
 import com.davidnwogu.costtime.calc.NumberPad
 import com.davidnwogu.costtime.settings.SettingsScreen
@@ -20,7 +20,6 @@ import com.thelightphone.sdk.InitialScreen
 import com.thelightphone.sdk.LightScreen
 import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
-import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightBarButton
 import com.thelightphone.sdk.ui.LightIcon
 import com.thelightphone.sdk.ui.LightIcons
@@ -32,31 +31,9 @@ import com.thelightphone.sdk.ui.LightThemeTokens
 import com.thelightphone.sdk.ui.LightTopBar
 import com.thelightphone.sdk.ui.LightTopBarCenter
 import com.thelightphone.sdk.ui.gridUnitsAsDp
-import kotlinx.coroutines.launch
 import java.util.Locale
 
-class CalculatorViewModel(val model: CalculatorModel) : LightViewModel<Unit>() {
-    // Set from show/hide: if the user already left (e.g. tapped Settings) while settings were
-    // loading, don't push a second screen on top of theirs.
-    private var visible = false
-
-    override fun onScreenShow(screen: SimpleLightScreen<Unit>) {
-        super.onScreenShow(screen)
-        visible = true
-        viewModelScope.launch {
-            if (model.reload() && visible) openSettings(screen)
-        }
-    }
-
-    override fun onScreenHide(screen: SimpleLightScreen<Unit>) {
-        super.onScreenHide(screen)
-        visible = false
-    }
-
-    private fun openSettings(screen: SimpleLightScreen<Unit>) {
-        screen.navigateTo<Unit>({ SettingsScreen(it) })
-    }
-}
+class CalculatorViewModel(val model: CalculatorModel) : LightViewModel<Unit>()
 
 @InitialScreen
 class CalculatorScreen(sealedActivity: SealedLightActivity) :
@@ -73,6 +50,11 @@ class CalculatorScreen(sealedActivity: SealedLightActivity) :
     override fun Content() {
         val themeColors by LightThemeController.colors.collectAsState()
         val ui by viewModel.model.ui.collectAsState()
+        // Runs each time this screen comes back on top, and is cancelled when another screen
+        // covers it, so a slow load can't push Settings over a screen the user already opened.
+        LaunchedEffect(Unit) {
+            if (viewModel.model.reload()) navigateTo<Unit>({ SettingsScreen(it) })
+        }
         LightTheme(colors = themeColors) {
             Column(
                 modifier = Modifier
