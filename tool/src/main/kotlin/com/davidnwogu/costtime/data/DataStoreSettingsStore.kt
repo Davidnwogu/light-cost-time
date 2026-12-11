@@ -1,0 +1,48 @@
+package com.davidnwogu.costtime.data
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.davidnwogu.costtime.core.PaySettings
+import com.davidnwogu.costtime.core.PayType
+import com.davidnwogu.costtime.core.SettingsDraft
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
+
+class DataStoreSettingsStore(private val dataStore: DataStore<Preferences>) : SettingsStore {
+    override suspend fun load(): PaySettings? = try {
+        val p = dataStore.data.first()
+        val payType = p[PAY_TYPE]?.let { name -> PayType.entries.firstOrNull { it.name == name } }
+        val amount = p[AMOUNT]?.toBigDecimalOrNull()
+        val hours = p[HOURS_PER_DAY]?.toBigDecimalOrNull()
+        val days = p[DAYS_PER_WEEK]
+        if (payType == null || amount == null || hours == null || days == null) {
+            null
+        } else {
+            // Re-validate stored ranges; a hand-edited or corrupt value must not crash callers.
+            SettingsDraft.from(PaySettings(payType, amount, hours, days)).toSettings()
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
+    override suspend fun save(settings: PaySettings) {
+        dataStore.edit {
+            it[PAY_TYPE] = settings.payType.name
+            it[AMOUNT] = settings.amount.toPlainString()
+            it[HOURS_PER_DAY] = settings.hoursPerDay.toPlainString()
+            it[DAYS_PER_WEEK] = settings.daysPerWeek
+        }
+    }
+
+    private companion object {
+        val PAY_TYPE = stringPreferencesKey("pay_type")
+        val AMOUNT = stringPreferencesKey("amount")
+        val HOURS_PER_DAY = stringPreferencesKey("hours_per_day")
+        val DAYS_PER_WEEK = intPreferencesKey("days_per_week")
+    }
+}

@@ -1,0 +1,9 @@
+[tool]
+id = "com.davidnwogu.costtime"
+label = "Cost Time"
+versionCode = 1
+versionName = "0.1.0"
+permissions = []
+capabilities = []
+orientation = "portrait"
+serverPackage = "com.lightos"

@@ -1,0 +1,41 @@
+package com.davidnwogu.costtime.core
+
+import java.math.BigDecimal
+import java.math.MathContext
+import java.math.RoundingMode
+
+private val MINUTES_PER_HOUR = BigDecimal(60)
+private val WEEKS_PER_YEAR = BigDecimal(52)
+private val MONTHS_PER_YEAR = BigDecimal(12)
+
+/** Minutes of work needed to earn [price], rounded half-up. Requires amount > 0. */
+fun workMinutes(price: BigDecimal, settings: PaySettings): Long {
+    val minutes = when (settings.payType) {
+        PayType.HOURLY ->
+            price.multiply(MINUTES_PER_HOUR)
+                .divide(settings.amount, MathContext.DECIMAL128)
+        // Single exact expression: monthly / (52/12 * daysPerWeek * hoursPerDay) per hour.
+        PayType.MONTHLY ->
+            price.multiply(MINUTES_PER_HOUR)
+                .multiply(WEEKS_PER_YEAR)
+                .multiply(BigDecimal(settings.daysPerWeek))
+                .multiply(settings.hoursPerDay)
+                .divide(MONTHS_PER_YEAR.multiply(settings.amount), MathContext.DECIMAL128)
+    }
+    return minutes.setScale(0, RoundingMode.HALF_UP).longValueExact()
+}
+
+/** Formats [minutes] as days/hours/minutes, where a day is [hoursPerDay] hours. */
+fun formatWorkTime(minutes: Long, hoursPerDay: BigDecimal): String {
+    val dayMinutes = hoursPerDay.multiply(MINUTES_PER_HOUR)
+        .setScale(0, RoundingMode.HALF_UP).longValueExact()
+    val days = minutes / dayMinutes
+    val hours = minutes % dayMinutes / 60
+    val mins = minutes % dayMinutes % 60
+    val parts = buildList {
+        if (days > 0) add(if (days == 1L) "1 day" else "$days days")
+        if (hours > 0) add("$hours h")
+        if (mins > 0) add("$mins min")
+    }
+    return if (parts.isEmpty()) "< 1 min" else parts.joinToString(" ")
+}

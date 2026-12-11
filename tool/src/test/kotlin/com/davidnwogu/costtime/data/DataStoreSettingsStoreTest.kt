@@ -1,0 +1,65 @@
+package com.davidnwogu.costtime.data
+
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import com.davidnwogu.costtime.core.PaySettings
+import com.davidnwogu.costtime.core.PayType
+import java.math.BigDecimal
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.Preferences
+import kotlin.io.path.createTempDirectory
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+
+class DataStoreSettingsStoreTest {
+    private fun TestScope.newStore() = DataStoreSettingsStore(
+        PreferenceDataStoreFactory.create(scope = backgroundScope) {
+            createTempDirectory().resolve("settings.preferences_pb").toFile()
+        })
+
+    @Test fun loadIsNullWhenEmpty() = runTest { assertNull(newStore().load()) }
+
+    @Test fun saveThenLoad() = runTest {
+        val store = newStore()
+        val monthly = PaySettings(PayType.MONTHLY, BigDecimal("2200"), BigDecimal("8"), 4)
+        store.save(monthly)
+        assertEquals(monthly, store.load())
+        val hourly = PaySettings(PayType.HOURLY, BigDecimal("17.50"), BigDecimal("7.5"))
+        store.save(hourly)
+        assertEquals(hourly, store.load())
+    }
+
+    private fun TestScope.rawStore(file: java.io.File): DataStore<Preferences> =
+        PreferenceDataStoreFactory.create(scope = backgroundScope) { file }
+
+    @Test fun corruptFileLoadsNull() = runTest {
+        val file = createTempDirectory().resolve("settings.preferences_pb").toFile()
+        file.writeBytes(byteArrayOf(1, 2, 3, 99, 120, 0, 55, 66, 77, 88, 99, 111))
+        assertNull(DataStoreSettingsStore(rawStore(file)).load())
+    }
+
+    @Test fun outOfRangeStoredValueLoadsNull() = runTest {
+        val ds = rawStore(createTempDirectory().resolve("settings.preferences_pb").toFile())
+        ds.edit {
+            it[stringPreferencesKey("pay_type")] = "MONTHLY"
+            it[stringPreferencesKey("amount")] = "2200"
+            it[stringPreferencesKey("hours_per_day")] = "0"
+            it[intPreferencesKey("days_per_week")] = 5
+        }
+        assertNull(DataStoreSettingsStore(ds).load())
+    }
+
+    @Test fun wrongTypedKeyLoadsNull() = runTest {
+        val ds = rawStore(createTempDirectory().resolve("settings.preferences_pb").toFile())
+        ds.edit {
+            it[intPreferencesKey("pay_type")] = 7
+            it[stringPreferencesKey("amount")] = "2200"
+        }
+        assertNull(DataStoreSettingsStore(ds).load())
+    }
+}
