@@ -14,6 +14,8 @@ tool/scripts/sdk-worktree.sh                      # once: create the SDK worktre
 tool/gradlew-sdk :tool:testDebugUnitTest          # unit tests
 tool/gradlew-sdk :tool:assembleDebug              # APK in tool/build/outputs/apk/debug/
 tool/gradlew-sdk :tool:uploadTool -Pdevice.ip=<phone IP> -Pdevice.token="$(cat ~/.config/light-phone/device-token.txt)"
+# If the Tool Manager shows a `<name>.local:54448` address, pass it instead of device.ip:
+tool/gradlew-sdk :tool:uploadTool -Pdevice.url=http://<name>.local:54448 -Pdevice.token="$(cat ~/.config/light-phone/device-token.txt)"
 ```
 
 ## Device checklist

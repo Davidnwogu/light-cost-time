@@ -107,6 +107,13 @@ abstract class UploadToolTask : DefaultTask() {
 
     @get:Internal abstract val port: Property<Int>
 
+    /**
+     * Optional full base URL (e.g. http://lightphone-0724.local:54448). Newer Tool Managers that
+     * show a `<name>.local:54448` address serve the same signed /api/ over plain HTTP on that
+     * port; the default https://<ip>.my.local-ip.co:54449 doesn't reach them.
+     */
+    @get:Internal abstract val baseUrlOverride: Property<String>
+
     @get:Internal abstract val token: Property<String>
 
     @get:Internal abstract val timeoutSeconds: Property<Long>
@@ -140,7 +147,9 @@ abstract class UploadToolTask : DefaultTask() {
 
     private fun localIpHost(ip: String) = "${ip.replace(".", "-")}.my.local-ip.co"
 
-    private fun baseUrl() = "https://${localIpHost(ipAddress.get())}:${port.get()}"
+    private fun baseUrl() =
+        baseUrlOverride.orNull?.trimEnd('/', '#')
+            ?: "https://${localIpHost(ipAddress.get())}:${port.get()}"
 
     // The server has no idea what an "Authorization: Bearer" header is - every /api/ request
     // must instead be signed with HMAC-SHA256 over "method\npath\ntimestampMillis", keyed by the
@@ -223,7 +232,7 @@ abstract class UploadToolTask : DefaultTask() {
         }
 
         logger.lifecycle(
-            "Checking current install state of $pkg on ${ipAddress.get()}:${port.get()}..."
+            "Checking current install state of $pkg on ${baseUrl()}..."
         )
         val before = fetchLastUpdateMillis()
         logger.lifecycle(
@@ -291,6 +300,7 @@ tasks.register<UploadToolTask>("uploadTool") {
     )
     ipAddress.set(providers.gradleProperty("device.ip").orElse("127.0.0.1"))
     port.set(providers.gradleProperty("device.port").map { it.toInt() }.orElse(54449))
+    baseUrlOverride.set(providers.gradleProperty("device.url"))
     token.set(providers.gradleProperty("device.token"))
     timeoutSeconds.set(
         providers.gradleProperty("device.timeoutSeconds").map { it.toLong() }.orElse(60L)
