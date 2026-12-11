@@ -2,12 +2,14 @@ package com.davidnwogu.costtime
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewModelScope
 import com.davidnwogu.costtime.calc.CalculatorModel
@@ -20,6 +22,7 @@ import com.thelightphone.sdk.LightViewModel
 import com.thelightphone.sdk.SealedLightActivity
 import com.thelightphone.sdk.SimpleLightScreen
 import com.thelightphone.sdk.ui.LightBarButton
+import com.thelightphone.sdk.ui.LightIcon
 import com.thelightphone.sdk.ui.LightIcons
 import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
@@ -77,11 +80,16 @@ class CalculatorScreen(sealedActivity: SealedLightActivity) :
                 Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 1f.gridUnitsAsDp())) {
                     LightText(text = ui.priceDisplay, variant = LightTextVariant.Heading)
                     if (ui.needsSetup) {
-                        LightText(
-                            text = "Set your pay in ⚙",
-                            variant = LightTextVariant.Copy,
-                            lighten = true,
-                        )
+                        // The settings icon, not the ⚙ character: the LightOS font draws ⚙
+                        // differently from the top bar's icon.
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            LightText(text = "Set your pay in", variant = LightTextVariant.Copy)
+                            LightIcon(
+                                icon = LightIcons.SETTINGS,
+                                size = 1.5f,
+                                modifier = Modifier.padding(start = 0.5f.gridUnitsAsDp()),
+                            )
+                        }
                     } else {
                         LightText(
                             text = ui.result?.let { "$it of work" } ?: " ",
