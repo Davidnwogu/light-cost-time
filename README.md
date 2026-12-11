@@ -20,14 +20,16 @@ tool/gradlew-sdk :tool:uploadTool -Pdevice.url=http://<name>.local:54448 -Pdevic
 
 ## Device checklist
 
-- [ ] Each screen fits: no clipping, nothing drawn over the top bar.
-- [ ] ← exits the tool.
-- [ ] Number-pad taps register reliably.
-- [ ] The ⌫ and ⚙ glyphs render.
-- [ ] First run → Settings → back without saving shows the hint (no loop).
-- [ ] Save monthly 2200 / 8 / 5, then type 120 → "1 day 1 h 27 min of work".
-- [ ] Change to hourly while a price is typed → the price is kept and the result updates.
-- [ ] An amount of "2,200" is refused with the hint.
-- [ ] Largest price 999999999.99 at hourly 0.01 wraps instead of being clipped.
-- [ ] Settings persist after closing and reopening the tool.
-- [ ] Install over an older build (raise `versionCode`).
+All checked on a Light Phone III, 2026-12-10 (v0.1.0, SDK v0.4.2).
+
+- [x] Each screen fits: no clipping, nothing drawn over the top bar.
+- [x] ← exits the tool.
+- [x] Number-pad taps register reliably.
+- [x] The ⌫ and ⚙ glyphs render.
+- [x] First run → Settings → back without saving shows the hint (no loop).
+- [x] Save monthly 2200 / 8 / 5, then type 120 → "1 day 1 h 27 min of work".
+- [x] Change to hourly while a price is typed → the price is kept and the result updates.
+- [x] An amount of "2,200" is refused with the hint.
+- [x] Largest price 999999999.99 at hourly 0.01 wraps instead of being clipped.
+- [x] Settings persist after closing and reopening the tool.
+- [x] Install over an older build (raise `versionCode`).
