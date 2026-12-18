@@ -11,8 +11,10 @@ private val MONTHS_PER_YEAR = BigDecimal(12)
 /** Minutes of work needed to earn [price], rounded half-up. Requires amount > 0. */
 fun workMinutes(price: BigDecimal, settings: PaySettings): Long {
     val minutes = when (settings.payType) {
-        PayType.HOURLY ->
+        // price / (take-home / hours) per hour
+        PayType.PAYCHECK ->
             price.multiply(MINUTES_PER_HOUR)
+                .multiply(requireNotNull(settings.paycheckHours))
                 .divide(settings.amount, MathContext.DECIMAL128)
         // Single exact expression: monthly / (52/12 * daysPerWeek * hoursPerDay) per hour.
         PayType.MONTHLY ->

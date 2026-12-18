@@ -61,8 +61,8 @@ class CalculatorScreen(sealedActivity: SealedLightActivity) :
                     .fillMaxSize()
                     .background(LightThemeTokens.colors.background),
             ) {
+                // No back button: like the built-in tools, the phone's home button leaves the tool.
                 LightTopBar(
-                    leftButton = LightBarButton.LightIcon(icon = LightIcons.BACK, onClick = { goBack(null) }),
                     center = LightTopBarCenter.Text("Cost in time"),
                     rightButton = LightBarButton.LightIcon(
                         icon = LightIcons.SETTINGS,

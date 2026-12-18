@@ -1,6 +1,6 @@
 # Cost Time
 
-A Light Phone III tool that shows what a purchase really costs in time: enter a price and see how much work it takes to earn it, based on your monthly net salary or hourly net rate. The result is shown in minutes, hours or days. Built with Kotlin and Compose against the Light SDK.
+A Light Phone III tool that shows what a purchase really costs in time: enter a price and see how much work it takes to earn it, based on your monthly net salary, or for hourly pay, the take-home pay and hours on one paycheck. The result is shown in minutes, hours or days. Built with Kotlin and Compose against the Light SDK.
 
 - SDK tag: `v0.4.2` (pinned worktree `~/workspace/light-sdk-v0.4.2-costtime`, created by `tool/scripts/sdk-worktree.sh`)
 - Package: `com.davidnwogu.costtime`

@@ -18,11 +18,12 @@ class DataStoreSettingsStore(private val dataStore: DataStore<Preferences>) : Se
         val amount = p[AMOUNT]?.toBigDecimalOrNull()
         val hours = p[HOURS_PER_DAY]?.toBigDecimalOrNull()
         val days = p[DAYS_PER_WEEK]
+        val paycheckHours = p[PAYCHECK_HOURS]?.toBigDecimalOrNull()
         if (payType == null || amount == null || hours == null || days == null) {
             null
         } else {
             // Re-validate stored ranges; a hand-edited or corrupt value must not crash callers.
-            SettingsDraft.from(PaySettings(payType, amount, hours, days)).toSettings()
+            SettingsDraft.from(PaySettings(payType, amount, hours, days, paycheckHours)).toSettings()
         }
     } catch (e: CancellationException) {
         throw e
@@ -36,6 +37,8 @@ class DataStoreSettingsStore(private val dataStore: DataStore<Preferences>) : Se
             it[AMOUNT] = settings.amount.toPlainString()
             it[HOURS_PER_DAY] = settings.hoursPerDay.toPlainString()
             it[DAYS_PER_WEEK] = settings.daysPerWeek
+            val paycheckHours = settings.paycheckHours
+            if (paycheckHours == null) it.remove(PAYCHECK_HOURS) else it[PAYCHECK_HOURS] = paycheckHours.toPlainString()
         }
     }
 
@@ -44,5 +47,6 @@ class DataStoreSettingsStore(private val dataStore: DataStore<Preferences>) : Se
         val AMOUNT = stringPreferencesKey("amount")
         val HOURS_PER_DAY = stringPreferencesKey("hours_per_day")
         val DAYS_PER_WEEK = intPreferencesKey("days_per_week")
+        val PAYCHECK_HOURS = stringPreferencesKey("paycheck_hours")
     }
 }
