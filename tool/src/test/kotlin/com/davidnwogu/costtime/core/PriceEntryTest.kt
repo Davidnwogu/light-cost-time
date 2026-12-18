@@ -38,4 +38,19 @@ class PriceEntryTest {
     @Test fun separators() {
         assertEquals('.', decimalSeparator(Locale.US)); assertEquals(',', decimalSeparator(Locale.GERMANY))
     }
+    @Test fun startsFromSavedValue() {
+        assertEquals("2200.5", PriceEntry.of("2200.5").text)
+        assertEquals("2200.5", PriceEntry.of(" 2200,5 ").text)
+        assertEquals("8", PriceEntry.of("8").text)
+        assertEquals("", PriceEntry.of("").text)
+        assertEquals("", PriceEntry.of("abc").text)
+        assertEquals("", PriceEntry.of("1.2.3").text)
+        assertEquals("80", PriceEntry.of("8").press(D0).text)
+    }
+    @Test fun plainDisplay() {
+        assertEquals("7.5", formatNumberDisplay("7.5", Locale.US))
+        assertEquals("7,5", formatNumberDisplay("7.5", Locale.GERMANY))
+        assertEquals("2200", formatNumberDisplay("2200", Locale.US))
+        assertEquals("0", formatNumberDisplay("", Locale.US))
+    }
 }

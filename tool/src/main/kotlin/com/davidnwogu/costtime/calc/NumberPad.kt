@@ -13,20 +13,25 @@ import com.thelightphone.sdk.ui.LightText
 import com.thelightphone.sdk.ui.LightTextVariant
 import com.thelightphone.sdk.ui.lightClickable
 
-private fun rows(sep: Char): List<List<Pair<String, PadKey>>> = listOf(
+private fun rows(sep: Char?): List<List<Pair<String, PadKey>?>> = listOf(
     listOf("1" to PadKey.D1, "2" to PadKey.D2, "3" to PadKey.D3),
     listOf("4" to PadKey.D4, "5" to PadKey.D5, "6" to PadKey.D6),
     listOf("7" to PadKey.D7, "8" to PadKey.D8, "9" to PadKey.D9),
-    listOf(sep.toString() to PadKey.DOT, "0" to PadKey.D0, "⌫" to PadKey.BACKSPACE),
+    listOf(sep?.let { it.toString() to PadKey.DOT }, "0" to PadKey.D0, "⌫" to PadKey.BACKSPACE),
 )
 
-/** 4x3 number pad that fills the space it is given. */
+/** 4x3 number pad that fills the space it is given. A null [decimalSeparator] leaves that key blank. */
 @Composable
-fun NumberPad(decimalSeparator: Char, onKey: (PadKey) -> Unit, modifier: Modifier = Modifier) {
+fun NumberPad(decimalSeparator: Char?, onKey: (PadKey) -> Unit, modifier: Modifier = Modifier) {
     Column(modifier = modifier.fillMaxSize()) {
         rows(decimalSeparator).forEach { row ->
             Row(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                row.forEach { (label, key) ->
+                row.forEach { cell ->
+                    if (cell == null) {
+                        Box(modifier = Modifier.weight(1f).fillMaxSize())
+                        return@forEach
+                    }
+                    val (label, key) = cell
                     Box(
                         modifier = Modifier
                             .weight(1f)

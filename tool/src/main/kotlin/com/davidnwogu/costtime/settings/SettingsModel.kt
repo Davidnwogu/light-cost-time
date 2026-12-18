@@ -42,6 +42,7 @@ class SettingsModel(private val store: SettingsStore) {
     fun setAmount(s: String) = update { it.copy(amountText = s) }
     fun setHoursPerDay(s: String) = update { it.copy(hoursPerDayText = s) }
     fun setDaysPerWeek(s: String) = update { it.copy(daysPerWeekText = s) }
+    fun setPaycheckHours(s: String) = update { it.copy(paycheckHoursText = s) }
 
     /** Returns true if the draft was valid and saved; false otherwise (including store failure). */
     suspend fun save(): Boolean {

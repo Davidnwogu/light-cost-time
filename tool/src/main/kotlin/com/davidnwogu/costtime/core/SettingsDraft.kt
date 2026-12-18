@@ -7,6 +7,7 @@ data class SettingsDraft(
     val amountText: String = "",
     val hoursPerDayText: String = "8",
     val daysPerWeekText: String = "5",
+    val paycheckHoursText: String = "",
 ) {
     val amountValid: Boolean get() = parseAmount(amountText) != null
 
@@ -16,15 +17,22 @@ data class SettingsDraft(
         val hours = parse(hoursPerDayText) ?: return null
         if (hours < MIN_HOURS || hours > MAX_HOURS) return null
         val days = when (payType) {
-            PayType.HOURLY -> daysPerWeekText.trim().toIntOrNull()?.takeIf { it in 1..7 } ?: 5
+            PayType.PAYCHECK -> daysPerWeekText.trim().toIntOrNull()?.takeIf { it in 1..7 } ?: 5
             PayType.MONTHLY -> daysPerWeekText.trim().toIntOrNull()?.takeIf { it in 1..7 } ?: return null
         }
-        return PaySettings(payType, amount, hours, days)
+        val paycheckHours = when (payType) {
+            PayType.PAYCHECK -> parse(paycheckHoursText)
+                ?.takeIf { it >= MIN_HOURS && it <= MAX_PAYCHECK_HOURS } ?: return null
+            PayType.MONTHLY -> null
+        }
+        return PaySettings(payType, amount, hours, days, paycheckHours)
     }
 
     companion object {
         private val MIN_HOURS = BigDecimal("0.1")
         private val MAX_HOURS = BigDecimal("24")
+        /** A month of round-the-clock hours: no paycheck covers more. */
+        private val MAX_PAYCHECK_HOURS = BigDecimal("744")
 
         private val MIN_AMOUNT = BigDecimal("0.01")
         private val PLAIN_AMOUNT = Regex("""\d{1,9}([.,]\d{0,4})?""")
@@ -46,6 +54,7 @@ data class SettingsDraft(
             amountText = s.amount.toPlainString(),
             hoursPerDayText = s.hoursPerDay.toPlainString(),
             daysPerWeekText = s.daysPerWeek.toString(),
+            paycheckHoursText = s.paycheckHours?.toPlainString() ?: "",
         )
     }
 }

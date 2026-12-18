@@ -61,11 +61,16 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
     override fun createViewModel() =
         SettingsViewModel(SettingsModel(AppGraph.settingsStore(lightContext.dataStore)))
 
-    private fun edit(label: String, current: String, onResult: (String) -> Unit) {
+    private fun edit(
+        label: String,
+        current: String,
+        onResult: (String) -> Unit,
+        allowDecimal: Boolean = true,
+    ) {
         // While a save is being written, stay here so the save can close this screen.
         if (viewModel.model.saveState.value == SaveState.SAVING) return
         navigateTo(
-            screenFactory = { NumberEditorScreen(it, label, current) },
+            screenFactory = { NumberEditorScreen(it, label, current, allowDecimal) },
             resultCallback = { onResult(it) },
         )
     }
@@ -79,7 +84,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
         val saveState by viewModel.model.saveState.collectAsState()
         val model = viewModel.model
         val amountLabel =
-            if (draft.payType == PayType.MONTHLY) "Monthly net salary" else "Hourly net rate"
+            if (draft.payType == PayType.MONTHLY) "Monthly net salary" else "Take-home per paycheck"
 
         LightTheme(colors = themeColors) {
             Column(
@@ -109,8 +114,8 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
                     PayTypeRow("Monthly net salary", draft.payType == PayType.MONTHLY) {
                         model.setPayType(PayType.MONTHLY)
                     }
-                    PayTypeRow("Hourly net rate", draft.payType == PayType.HOURLY) {
-                        model.setPayType(PayType.HOURLY)
+                    PayTypeRow("Paid hourly", draft.payType == PayType.PAYCHECK) {
+                        model.setPayType(PayType.PAYCHECK)
                     }
                     LightTextField(
                         label = amountLabel,
@@ -123,6 +128,16 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
                             text = "Type digits only, e.g. 2200 or 2200.50",
                             variant = LightTextVariant.Detail,
                             lighten = true,
+                        )
+                    }
+                    if (draft.payType == PayType.PAYCHECK) {
+                        LightTextField(
+                            label = "Hours on that paycheck",
+                            value = draft.paycheckHoursText,
+                            placeholder = "80",
+                            onClick = {
+                                edit("Hours on that paycheck", draft.paycheckHoursText, model::setPaycheckHours)
+                            },
                         )
                     }
                     LightTextField(
@@ -138,7 +153,9 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
                             label = "Days per week",
                             value = draft.daysPerWeekText,
                             placeholder = "5",
-                            onClick = { edit("Days per week", draft.daysPerWeekText, model::setDaysPerWeek) },
+                            onClick = {
+                                edit("Days per week", draft.daysPerWeekText, model::setDaysPerWeek, allowDecimal = false)
+                            },
                         )
                     }
                 }

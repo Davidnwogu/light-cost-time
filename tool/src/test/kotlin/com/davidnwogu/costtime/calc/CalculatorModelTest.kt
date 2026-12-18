@@ -39,7 +39,8 @@ class CalculatorModelTest {
     @Test fun settingsChangeKeepsPriceAndRecalculates() = runTest {
         val store = FakeSettingsStore(monthly); val m = CalculatorModel(store, Locale.US); m.reload()
         listOf(D1, D2, D0).forEach(m::press)
-        store.settings = PaySettings(PayType.HOURLY, BigDecimal("17.50"), BigDecimal("8")); m.reload()
+        store.settings = PaySettings(PayType.PAYCHECK, BigDecimal("1400"), BigDecimal("8"), paycheckHours = BigDecimal("80"))
+        m.reload()
         assertEquals("$ 120", m.ui.value.priceDisplay); assertEquals("6 h 51 min", m.ui.value.result)
     }
 
@@ -55,7 +56,7 @@ class CalculatorModelTest {
     }
 
     @Test fun tinyAmountDoesNotCrash() = runTest {
-        val tiny = PaySettings(PayType.HOURLY, BigDecimal("1E-10"), BigDecimal("8"))
+        val tiny = PaySettings(PayType.PAYCHECK, BigDecimal("1E-10"), BigDecimal("8"), paycheckHours = BigDecimal.ONE)
         val m = CalculatorModel(FakeSettingsStore(tiny), Locale.US); m.reload()
         repeat(9) { m.press(D5) }; assertNull(m.ui.value.result)
     }
