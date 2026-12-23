@@ -17,9 +17,6 @@ class SettingsModel(private val store: SettingsStore) {
     private val _canSave = MutableStateFlow(false)
     val canSave: StateFlow<Boolean> = _canSave.asStateFlow()
 
-    private val _amountInvalid = MutableStateFlow(false)
-    val amountInvalid: StateFlow<Boolean> = _amountInvalid.asStateFlow()
-
     private val _saveState = MutableStateFlow(SaveState.IDLE)
     /**
      * SAVING while a save is being written (the screen blocks edits and saves meanwhile);
@@ -67,6 +64,5 @@ class SettingsModel(private val store: SettingsStore) {
         _draft.value = next
         if (_saveState.value == SaveState.FAILED) _saveState.value = SaveState.IDLE
         _canSave.value = next.toSettings() != null
-        _amountInvalid.value = next.amountText.isNotBlank() && !next.amountValid
     }
 }

@@ -20,16 +20,17 @@ tool/gradlew-sdk :tool:uploadTool -Pdevice.url=http://<name>.local:54448 -Pdevic
 
 ## Device checklist
 
-All checked on a Light Phone III, 2026-12-10 (v0.1.0, SDK v0.4.2).
+Ticked items were checked on a Light Phone III, 2026-12-10 (v0.1.0, SDK v0.4.2). Unticked items cover changes made since then and still need checking on the phone.
 
 - [x] Each screen fits: no clipping, nothing drawn over the top bar.
-- [x] ← exits the tool.
+- [ ] The main screen has no ← button; the phone's home button leaves the tool.
 - [x] Number-pad taps register reliably.
 - [x] The ⌫ and ⚙ glyphs render.
 - [x] First run → Settings → back without saving shows the hint (no loop).
 - [x] Save monthly 2200 / 8 / 5, then type 120 → "1 day 1 h 27 min of work".
-- [x] Change to hourly while a price is typed → the price is kept and the result updates.
-- [x] An amount of "2,200" is refused with the hint.
-- [x] Largest price 999999999.99 at hourly 0.01 wraps instead of being clipped.
+- [ ] First use, for both pay types: every settings field shows 0 with an example under it, nothing is clipped, and Save stays dimmed until all of them are filled in.
+- [ ] With 120 typed, change to Paid hourly and save 1240 take-home / 80 hours / 8 per shift → the price is kept and the result becomes "7 h 45 min of work".
+- [ ] The number pad stops at two decimals, and Days per week has no decimal key.
+- [ ] Largest price 999999999.99 with Paid hourly at 0.01 take-home for 1 hour wraps instead of being clipped.
 - [x] Settings persist after closing and reopening the tool.
 - [x] Install over an older build (raise `versionCode`).

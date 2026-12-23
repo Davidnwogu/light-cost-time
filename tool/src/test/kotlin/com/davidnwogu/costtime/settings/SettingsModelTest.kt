@@ -39,20 +39,14 @@ class SettingsModelTest {
 
     @Test fun invalidDoesNotSave() = runTest {
         val store = FakeSettingsStore(null); val m = SettingsModel(store); m.load()
+        m.setHoursPerDay("8"); m.setDaysPerWeek("5")
         m.setAmount("0"); assertFalse(m.save()); assertNull(store.settings)
-    }
-
-    @Test fun amountInvalidFlag() = runTest {
-        val m = SettingsModel(FakeSettingsStore(null)); m.load()
-        assertFalse(m.amountInvalid.value)
-        m.setAmount("2,200"); assertTrue(m.amountInvalid.value); assertFalse(m.canSave.value)
-        m.setAmount("2200"); assertFalse(m.amountInvalid.value)
-        m.setAmount(""); assertFalse(m.amountInvalid.value)
     }
 
     @Test fun storeFailureIsReportedAndClearedByEdit() = runTest {
         val failing = FakeSettingsStore(saveError = java.io.IOException("disk full"))
         val m = SettingsModel(failing); m.load(); m.setAmount("2200")
+        m.setHoursPerDay("8"); m.setDaysPerWeek("5"); assertTrue(m.canSave.value)
         assertFalse(m.save()); assertEquals(SaveState.FAILED, m.saveState.value)
         m.setAmount("2300"); assertEquals(SaveState.IDLE, m.saveState.value)
     }

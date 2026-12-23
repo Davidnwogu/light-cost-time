@@ -11,7 +11,10 @@ import kotlin.test.assertFalse
 class SettingsDraftTest {
     @Test fun validMonthly() = assertEquals(
         PaySettings(PayType.MONTHLY, BigDecimal("2200"), BigDecimal("8"), 5),
-        SettingsDraft(amountText = "2200").toSettings())
+        monthly("2200").toSettings())
+
+    private fun monthly(amount: String, hours: String = "8", days: String = "5") =
+        SettingsDraft(PayType.MONTHLY, amount, hours, days)
 
     private fun paycheck(take: String = "1240", hours: String = "80", days: String = "5") =
         SettingsDraft(PayType.PAYCHECK, take, "8", days, paycheckHoursText = hours)
@@ -32,20 +35,20 @@ class SettingsDraftTest {
     }
 
     @Test fun monthlyIgnoresPaycheckHours() {
-        val s = SettingsDraft(amountText = "2200", paycheckHoursText = "abc").toSettings()
+        val s = monthly("2200").copy(paycheckHoursText = "abc").toSettings()
         assertNotNull(s); assertNull(s.paycheckHours)
     }
 
     @Test fun rejectsBadInput() {
         listOf(
-            SettingsDraft(amountText = ""), SettingsDraft(amountText = "0"),
-            SettingsDraft(amountText = "abc"), SettingsDraft(amountText = "-3"),
-            SettingsDraft(amountText = "2200", hoursPerDayText = "0"),
-            SettingsDraft(amountText = "2200", hoursPerDayText = "25"),
-            SettingsDraft(amountText = "2200", hoursPerDayText = "0.001"),
-            SettingsDraft(amountText = "2200", daysPerWeekText = "0"),
-            SettingsDraft(amountText = "2200", daysPerWeekText = "8"),
-            SettingsDraft(amountText = "2200", daysPerWeekText = "4.5"),
+            monthly(""), monthly("0"),
+            monthly("abc"), monthly("-3"),
+            monthly("2200", hours = "0"),
+            monthly("2200", hours = "25"),
+            monthly("2200", hours = "0.001"),
+            monthly("2200", days = "0"),
+            monthly("2200", days = "8"),
+            monthly("2200", days = "4.5"),
         ).forEach { assertNull(it.toSettings(), it.toString()) }
     }
 
@@ -60,22 +63,17 @@ class SettingsDraftTest {
 
     @Test fun rejectsNonPlainOrOutOfRangeAmounts() {
         listOf("1e-3", "1e3", "1E3", "0.001", "0.009", "1234567890", "+5", "1 000", "12.34567")
-            .forEach { assertNull(SettingsDraft(amountText = it).toSettings(), it) }
+            .forEach { assertNull(monthly(it).toSettings(), it) }
     }
 
     @Test fun acceptsPlainAmounts() {
         listOf("0.01", "12.6923", "2200", "2200,5", "2200.50", "17.5", "999999999.99")
-            .forEach { assertNotNull(SettingsDraft(amountText = it).toSettings(), it) }
+            .forEach { assertNotNull(monthly(it).toSettings(), it) }
     }
 
     @Test fun rejectsThousandsSeparators() {
         listOf("2,200", "2.200", "1,234,567", "1.234.567", "1,234.56")
-            .forEach { assertNull(SettingsDraft(amountText = it).toSettings(), it) }
-    }
-
-    @Test fun amountValidFlag() {
-        assertTrue(SettingsDraft(amountText = "2200").amountValid)
-        assertFalse(SettingsDraft(amountText = "2,200").amountValid)
+            .forEach { assertNull(monthly(it).toSettings(), it) }
     }
 
     @Test fun draftRoundTrip() {
@@ -85,11 +83,26 @@ class SettingsDraftTest {
         assertEquals(m, SettingsDraft.from(m).toSettings())
     }
 
-    @Test fun paycheckHoursNeededOnlyWhilePaycheckHoursAreMissingOrInvalid() {
-        val draft = SettingsDraft(payType = PayType.PAYCHECK, amountText = "1240")
-        assertTrue(draft.paycheckHoursNeeded)
-        assertTrue(draft.copy(paycheckHoursText = "745").paycheckHoursNeeded)
-        assertFalse(draft.copy(paycheckHoursText = "80").paycheckHoursNeeded)
-        assertFalse(draft.copy(payType = PayType.MONTHLY).paycheckHoursNeeded)
+    @Test fun everyFieldStartsEmptyAndNeeded() {
+        val draft = SettingsDraft()
+        assertEquals(listOf("", "", "", ""),
+            listOf(draft.amountText, draft.hoursPerDayText, draft.daysPerWeekText, draft.paycheckHoursText))
+        assertTrue(draft.amountNeeded && draft.hoursPerDayNeeded && draft.daysPerWeekNeeded)
+        assertTrue(SettingsDraft(PayType.PAYCHECK).paycheckHoursNeeded)
+    }
+
+    @Test fun fieldsAreNeededWhileZeroOrOutOfRange() {
+        val m = monthly("2200"); val p = paycheck()
+        assertFalse(m.amountNeeded || m.hoursPerDayNeeded || m.daysPerWeekNeeded)
+        assertFalse(p.amountNeeded || p.hoursPerDayNeeded || p.paycheckHoursNeeded)
+        listOf("0", "2,200").forEach { assertTrue(m.copy(amountText = it).amountNeeded, it) }
+        listOf("0", "25").forEach { assertTrue(m.copy(hoursPerDayText = it).hoursPerDayNeeded, it) }
+        listOf("0", "8").forEach { assertTrue(m.copy(daysPerWeekText = it).daysPerWeekNeeded, it) }
+        listOf("0", "745").forEach { assertTrue(p.copy(paycheckHoursText = it).paycheckHoursNeeded, it) }
+    }
+
+    @Test fun onlyFieldsOfTheChosenPayTypeAreNeeded() {
+        assertFalse(SettingsDraft(PayType.MONTHLY).paycheckHoursNeeded)
+        assertFalse(SettingsDraft(PayType.PAYCHECK).daysPerWeekNeeded)
     }
 }

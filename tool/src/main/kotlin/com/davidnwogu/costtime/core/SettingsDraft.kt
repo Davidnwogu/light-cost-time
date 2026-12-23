@@ -5,24 +5,25 @@ import java.math.BigDecimal
 data class SettingsDraft(
     val payType: PayType = PayType.MONTHLY,
     val amountText: String = "",
-    val hoursPerDayText: String = "8",
-    val daysPerWeekText: String = "5",
+    val hoursPerDayText: String = "",
+    val daysPerWeekText: String = "",
     val paycheckHoursText: String = "",
 ) {
-    val amountValid: Boolean get() = parseAmount(amountText) != null
-
-    /** True while hourly pay is chosen but its paycheck hours are missing or out of range. */
+    // Each is true while the chosen pay type uses that field and it is empty, 0 or out of range.
+    val amountNeeded: Boolean get() = parseAmount(amountText) == null
+    val hoursPerDayNeeded: Boolean get() = parseHoursPerDay(hoursPerDayText) == null
+    val daysPerWeekNeeded: Boolean
+        get() = payType == PayType.MONTHLY && parseDaysPerWeek(daysPerWeekText) == null
     val paycheckHoursNeeded: Boolean
         get() = payType == PayType.PAYCHECK && parsePaycheckHours(paycheckHoursText) == null
 
     /** Returns validated settings, or null if any field is invalid. */
     fun toSettings(): PaySettings? {
         val amount = parseAmount(amountText) ?: return null
-        val hours = parse(hoursPerDayText) ?: return null
-        if (hours < MIN_HOURS || hours > MAX_HOURS) return null
+        val hours = parseHoursPerDay(hoursPerDayText) ?: return null
         val days = when (payType) {
-            PayType.PAYCHECK -> daysPerWeekText.trim().toIntOrNull()?.takeIf { it in 1..7 } ?: 5
-            PayType.MONTHLY -> daysPerWeekText.trim().toIntOrNull()?.takeIf { it in 1..7 } ?: return null
+            PayType.PAYCHECK -> parseDaysPerWeek(daysPerWeekText) ?: 5
+            PayType.MONTHLY -> parseDaysPerWeek(daysPerWeekText) ?: return null
         }
         val paycheckHours = when (payType) {
             PayType.PAYCHECK -> parsePaycheckHours(paycheckHoursText) ?: return null
@@ -51,6 +52,12 @@ data class SettingsDraft(
 
         private fun parse(text: String): BigDecimal? =
             text.trim().replace(',', '.').toBigDecimalOrNull()
+
+        private fun parseHoursPerDay(text: String): BigDecimal? =
+            parse(text)?.takeIf { it >= MIN_HOURS && it <= MAX_HOURS }
+
+        private fun parseDaysPerWeek(text: String): Int? =
+            text.trim().toIntOrNull()?.takeIf { it in 1..7 }
 
         private fun parsePaycheckHours(text: String): BigDecimal? =
             parse(text)?.takeIf { it >= MIN_HOURS && it <= MAX_PAYCHECK_HOURS }

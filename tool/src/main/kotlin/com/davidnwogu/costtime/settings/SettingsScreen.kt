@@ -34,8 +34,6 @@ import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 import kotlinx.coroutines.launch
 
-private const val EMPTY = "0"
-
 class SettingsViewModel(val model: SettingsModel) : LightViewModel<Unit>() {
     private var loaded = false
 
@@ -81,7 +79,6 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
     override fun Content() {
         val themeColors by LightThemeController.colors.collectAsState()
         val draft by viewModel.model.draft.collectAsState()
-        val amountInvalid by viewModel.model.amountInvalid.collectAsState()
         val canSave by viewModel.model.canSave.collectAsState()
         val saveState by viewModel.model.saveState.collectAsState()
         val model = viewModel.model
@@ -119,51 +116,43 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
                     PayTypeRow("Paid hourly", draft.payType == PayType.PAYCHECK) {
                         model.setPayType(PayType.PAYCHECK)
                     }
-                    // LightTextField draws a placeholder exactly like a real value, so an example
-                    // such as "80" looks already entered. Empty fields show 0 instead.
-                    LightTextField(
+                    NumberField(
                         label = amountLabel,
                         value = draft.amountText,
-                        placeholder = EMPTY,
+                        hint = if (draft.payType == PayType.MONTHLY) {
+                            "Enter your monthly pay after tax, e.g. 2200"
+                        } else {
+                            "Enter your pay after tax, e.g. 1240"
+                        },
+                        showHint = draft.amountNeeded,
                         onClick = { edit(amountLabel, draft.amountText, model::setAmount) },
                     )
-                    if (amountInvalid) {
-                        LightText(
-                            text = "Type digits only, e.g. 2200 or 2200.50",
-                            variant = LightTextVariant.Detail,
-                            lighten = true,
-                        )
-                    }
                     if (draft.payType == PayType.PAYCHECK) {
-                        LightTextField(
+                        NumberField(
                             label = "Hours on that paycheck",
                             value = draft.paycheckHoursText,
-                            placeholder = EMPTY,
+                            hint = "Enter the hours this pay covers, e.g. 80",
+                            showHint = draft.paycheckHoursNeeded,
                             onClick = {
                                 edit("Hours on that paycheck", draft.paycheckHoursText, model::setPaycheckHours)
                             },
                         )
-                        if (draft.paycheckHoursNeeded) {
-                            LightText(
-                                text = "Enter the hours this pay covers, e.g. 80",
-                                variant = LightTextVariant.Detail,
-                                lighten = true,
-                            )
-                        }
                     }
-                    LightTextField(
+                    NumberField(
                         label = "Hours per workday / shift",
                         value = draft.hoursPerDayText,
-                        placeholder = EMPTY,
+                        hint = "Enter the hours you work in a day, e.g. 8",
+                        showHint = draft.hoursPerDayNeeded,
                         onClick = {
                             edit("Hours per workday / shift", draft.hoursPerDayText, model::setHoursPerDay)
                         },
                     )
                     if (draft.payType == PayType.MONTHLY) {
-                        LightTextField(
+                        NumberField(
                             label = "Days per week",
                             value = draft.daysPerWeekText,
-                            placeholder = EMPTY,
+                            hint = "Enter the days you work in a week, e.g. 5",
+                            showHint = draft.daysPerWeekNeeded,
                             onClick = {
                                 edit("Days per week", draft.daysPerWeekText, model::setDaysPerWeek, allowDecimal = false)
                             },
@@ -173,6 +162,16 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
             }
         }
     }
+}
+
+/**
+ * An empty field shows 0, not an example: LightTextField draws a placeholder exactly like a real
+ * value, so "80" would look already entered. The example goes in the hint underneath.
+ */
+@Composable
+private fun NumberField(label: String, value: String, hint: String, showHint: Boolean, onClick: () -> Unit) {
+    LightTextField(label = label, value = value, placeholder = "0", onClick = onClick)
+    if (showHint) LightText(text = hint, variant = LightTextVariant.Detail, lighten = true)
 }
 
 @Composable
