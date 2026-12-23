@@ -29,9 +29,24 @@ class DataStoreSettingsStoreTest {
         val monthly = PaySettings(PayType.MONTHLY, BigDecimal("2200"), BigDecimal("8"), 4)
         store.save(monthly)
         assertEquals(monthly, store.load())
-        val hourly = PaySettings(PayType.HOURLY, BigDecimal("17.50"), BigDecimal("7.5"))
-        store.save(hourly)
-        assertEquals(hourly, store.load())
+        val paycheck = PaySettings(PayType.PAYCHECK, BigDecimal("1240"), BigDecimal("7.5"), paycheckHours = BigDecimal("79.5"))
+        store.save(paycheck)
+        assertEquals(paycheck, store.load())
+        // Switching back must not leave paycheck hours on monthly settings.
+        store.save(monthly)
+        assertEquals(monthly, store.load())
+    }
+
+    @Test fun oldHourlySettingsLoadAsUnset() = runTest {
+        // Before 0.2.0 "HOURLY" stored a net hourly rate; it has no paycheck hours to convert.
+        val ds = rawStore(createTempDirectory().resolve("settings.preferences_pb").toFile())
+        ds.edit {
+            it[stringPreferencesKey("pay_type")] = "HOURLY"
+            it[stringPreferencesKey("amount")] = "17.50"
+            it[stringPreferencesKey("hours_per_day")] = "8"
+            it[intPreferencesKey("days_per_week")] = 5
+        }
+        assertNull(DataStoreSettingsStore(ds).load())
     }
 
     private fun TestScope.rawStore(file: java.io.File): DataStore<Preferences> =

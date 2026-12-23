@@ -13,8 +13,28 @@ class SettingsDraftTest {
         PaySettings(PayType.MONTHLY, BigDecimal("2200"), BigDecimal("8"), 5),
         SettingsDraft(amountText = "2200").toSettings())
 
+    private fun paycheck(take: String = "1240", hours: String = "80", days: String = "5") =
+        SettingsDraft(PayType.PAYCHECK, take, "8", days, paycheckHoursText = hours)
+
     @Test fun commaDecimal() = assertEquals(BigDecimal("7.5"),
-        SettingsDraft(PayType.HOURLY, "17,50", "7,5").toSettings()?.hoursPerDay)
+        SettingsDraft(PayType.PAYCHECK, "17,50", "7,5", paycheckHoursText = "80").toSettings()?.hoursPerDay)
+
+    @Test fun validPaycheck() = assertEquals(
+        PaySettings(PayType.PAYCHECK, BigDecimal("1240"), BigDecimal("8"), 5, BigDecimal("80")),
+        paycheck().toSettings())
+
+    @Test fun paycheckHoursAcceptsDecimals() =
+        assertEquals(BigDecimal("79.5"), paycheck(hours = "79,5").toSettings()?.paycheckHours)
+
+    @Test fun paycheckNeedsValidHours() {
+        listOf("", "0", "abc", "-8", "745").forEach { assertNull(paycheck(hours = it).toSettings(), it) }
+        listOf("0.1", "744").forEach { assertNotNull(paycheck(hours = it).toSettings(), it) }
+    }
+
+    @Test fun monthlyIgnoresPaycheckHours() {
+        val s = SettingsDraft(amountText = "2200", paycheckHoursText = "abc").toSettings()
+        assertNotNull(s); assertNull(s.paycheckHours)
+    }
 
     @Test fun rejectsBadInput() {
         listOf(
@@ -29,13 +49,13 @@ class SettingsDraftTest {
         ).forEach { assertNull(it.toSettings(), it.toString()) }
     }
 
-    @Test fun hourlyBlankDaysDefaultsToFive() {
-        assertEquals(5, SettingsDraft(PayType.HOURLY, "17.5", "12", daysPerWeekText = "").toSettings()?.daysPerWeek)
-        assertEquals(5, SettingsDraft(PayType.HOURLY, "17.5", "12", daysPerWeekText = "9").toSettings()?.daysPerWeek)
+    @Test fun paycheckBlankDaysDefaultsToFive() {
+        assertEquals(5, paycheck(days = "").toSettings()?.daysPerWeek)
+        assertEquals(5, paycheck(days = "9").toSettings()?.daysPerWeek)
     }
 
-    @Test fun hourlyKeepsValidDaysPerWeek() {
-        assertEquals(3, SettingsDraft(PayType.HOURLY, "17.5", "12", daysPerWeekText = "3").toSettings()?.daysPerWeek)
+    @Test fun paycheckKeepsValidDaysPerWeek() {
+        assertEquals(3, paycheck(days = "3").toSettings()?.daysPerWeek)
     }
 
     @Test fun rejectsNonPlainOrOutOfRangeAmounts() {
@@ -59,7 +79,9 @@ class SettingsDraftTest {
     }
 
     @Test fun draftRoundTrip() {
-        val s = PaySettings(PayType.HOURLY, BigDecimal("17.5"), BigDecimal("12"))
+        val s = PaySettings(PayType.PAYCHECK, BigDecimal("1240"), BigDecimal("12"), paycheckHours = BigDecimal("79.5"))
         assertEquals(s, SettingsDraft.from(s).toSettings())
+        val m = PaySettings(PayType.MONTHLY, BigDecimal("2200"), BigDecimal("8"), 4)
+        assertEquals(m, SettingsDraft.from(m).toSettings())
     }
 }

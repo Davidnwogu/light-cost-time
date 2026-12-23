@@ -38,9 +38,23 @@ data class PriceEntry(val text: String = "") {
             val value = BigDecimal(text.removeSuffix("."))
             return if (value.signum() == 0) null else value
         }
+
+    companion object {
+        private val PLAIN_NUMBER = Regex("""\d*(\.\d*)?""")
+
+        /** Starts from a saved value (`.` or `,` separator); anything else starts empty. */
+        fun of(saved: String): PriceEntry {
+            val t = saved.trim().replace(',', '.')
+            return PriceEntry(if (PLAIN_NUMBER.matches(t)) t else "")
+        }
+    }
 }
 
 fun decimalSeparator(locale: Locale): Char = DecimalFormatSymbols.getInstance(locale).decimalSeparator
+
+/** [text] in the locale's decimal separator, with no grouping or currency. */
+fun formatNumberDisplay(text: String, locale: Locale): String =
+    text.ifEmpty { "0" }.replace('.', decimalSeparator(locale))
 
 fun formatPriceDisplay(text: String, locale: Locale): String {
     val symbols = DecimalFormatSymbols.getInstance(locale)

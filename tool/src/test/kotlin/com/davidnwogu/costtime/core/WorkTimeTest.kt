@@ -7,11 +7,17 @@ import kotlin.test.assertEquals
 
 class WorkTimeTest {
     private val monthly = PaySettings(PayType.MONTHLY, BigDecimal("2200"), BigDecimal("8"), 5)
-    private val hourly = PaySettings(PayType.HOURLY, BigDecimal("17.50"), BigDecimal("8"))
+    // One hour on the paycheck makes the take-home an hourly rate.
+    private val hourly = PaySettings(PayType.PAYCHECK, BigDecimal("17.50"), BigDecimal("8"), paycheckHours = BigDecimal.ONE)
     private val eight = BigDecimal("8")
 
     @Test fun monthlyExample() = assertEquals(567L, workMinutes(BigDecimal("120"), monthly))
     @Test fun hourlyExample() = assertEquals(411L, workMinutes(BigDecimal("120"), hourly))
+    @Test fun paycheckExample() {
+        // 1240 take-home for 80 hours = 15.50 an hour; 120 / 15.50 h = 464.5 min
+        val paycheck = PaySettings(PayType.PAYCHECK, BigDecimal("1240"), eight, paycheckHours = BigDecimal("80"))
+        assertEquals(465L, workMinutes(BigDecimal("120"), paycheck))
+    }
     @Test fun equivalentRatesAgree() {
         // 2200 / (52/12 × 5 × 8) per hour, expressed exactly as an hourly rate
         val rate = BigDecimal("2200").multiply(BigDecimal("12"))
@@ -23,11 +29,11 @@ class WorkTimeTest {
     }
     @Test fun roundsHalfUp() = assertEquals(
         1L,
-        workMinutes(BigDecimal("0.5"), PaySettings(PayType.HOURLY, BigDecimal("60"), eight)),
+        workMinutes(BigDecimal("0.5"), hourly.copy(amount = BigDecimal("60"))),
     ) // exactly 0.5 min
     @Test fun extremeDoesNotOverflow() = assertEquals(
         5_999_999_999_940L,
-        workMinutes(BigDecimal("999999999.99"), PaySettings(PayType.HOURLY, BigDecimal("0.01"), eight)),
+        workMinutes(BigDecimal("999999999.99"), hourly.copy(amount = BigDecimal("0.01"))),
     )
 
     @Test fun formats() {
