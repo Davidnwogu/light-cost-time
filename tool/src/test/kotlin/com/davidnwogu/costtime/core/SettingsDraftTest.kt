@@ -84,4 +84,12 @@ class SettingsDraftTest {
         val m = PaySettings(PayType.MONTHLY, BigDecimal("2200"), BigDecimal("8"), 4)
         assertEquals(m, SettingsDraft.from(m).toSettings())
     }
+
+    @Test fun paycheckHoursNeededOnlyWhilePaycheckHoursAreMissingOrInvalid() {
+        val draft = SettingsDraft(payType = PayType.PAYCHECK, amountText = "1240")
+        assertTrue(draft.paycheckHoursNeeded)
+        assertTrue(draft.copy(paycheckHoursText = "745").paycheckHoursNeeded)
+        assertFalse(draft.copy(paycheckHoursText = "80").paycheckHoursNeeded)
+        assertFalse(draft.copy(payType = PayType.MONTHLY).paycheckHoursNeeded)
+    }
 }

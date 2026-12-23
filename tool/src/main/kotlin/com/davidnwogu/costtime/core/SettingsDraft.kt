@@ -11,6 +11,10 @@ data class SettingsDraft(
 ) {
     val amountValid: Boolean get() = parseAmount(amountText) != null
 
+    /** True while hourly pay is chosen but its paycheck hours are missing or out of range. */
+    val paycheckHoursNeeded: Boolean
+        get() = payType == PayType.PAYCHECK && parsePaycheckHours(paycheckHoursText) == null
+
     /** Returns validated settings, or null if any field is invalid. */
     fun toSettings(): PaySettings? {
         val amount = parseAmount(amountText) ?: return null
@@ -21,8 +25,7 @@ data class SettingsDraft(
             PayType.MONTHLY -> daysPerWeekText.trim().toIntOrNull()?.takeIf { it in 1..7 } ?: return null
         }
         val paycheckHours = when (payType) {
-            PayType.PAYCHECK -> parse(paycheckHoursText)
-                ?.takeIf { it >= MIN_HOURS && it <= MAX_PAYCHECK_HOURS } ?: return null
+            PayType.PAYCHECK -> parsePaycheckHours(paycheckHoursText) ?: return null
             PayType.MONTHLY -> null
         }
         return PaySettings(payType, amount, hours, days, paycheckHours)
@@ -48,6 +51,9 @@ data class SettingsDraft(
 
         private fun parse(text: String): BigDecimal? =
             text.trim().replace(',', '.').toBigDecimalOrNull()
+
+        private fun parsePaycheckHours(text: String): BigDecimal? =
+            parse(text)?.takeIf { it >= MIN_HOURS && it <= MAX_PAYCHECK_HOURS }
 
         fun from(s: PaySettings) = SettingsDraft(
             payType = s.payType,

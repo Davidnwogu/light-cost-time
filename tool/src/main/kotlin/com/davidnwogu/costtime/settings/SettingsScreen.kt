@@ -34,6 +34,8 @@ import com.thelightphone.sdk.ui.gridUnitsAsDp
 import com.thelightphone.sdk.ui.lightClickable
 import kotlinx.coroutines.launch
 
+private const val EMPTY = "0"
+
 class SettingsViewModel(val model: SettingsModel) : LightViewModel<Unit>() {
     private var loaded = false
 
@@ -117,10 +119,12 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
                     PayTypeRow("Paid hourly", draft.payType == PayType.PAYCHECK) {
                         model.setPayType(PayType.PAYCHECK)
                     }
+                    // LightTextField draws a placeholder exactly like a real value, so an example
+                    // such as "80" looks already entered. Empty fields show 0 instead.
                     LightTextField(
                         label = amountLabel,
                         value = draft.amountText,
-                        placeholder = "0",
+                        placeholder = EMPTY,
                         onClick = { edit(amountLabel, draft.amountText, model::setAmount) },
                     )
                     if (amountInvalid) {
@@ -134,16 +138,23 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
                         LightTextField(
                             label = "Hours on that paycheck",
                             value = draft.paycheckHoursText,
-                            placeholder = "80",
+                            placeholder = EMPTY,
                             onClick = {
                                 edit("Hours on that paycheck", draft.paycheckHoursText, model::setPaycheckHours)
                             },
                         )
+                        if (draft.paycheckHoursNeeded) {
+                            LightText(
+                                text = "Enter the hours this pay covers, e.g. 80",
+                                variant = LightTextVariant.Detail,
+                                lighten = true,
+                            )
+                        }
                     }
                     LightTextField(
                         label = "Hours per workday / shift",
                         value = draft.hoursPerDayText,
-                        placeholder = "8",
+                        placeholder = EMPTY,
                         onClick = {
                             edit("Hours per workday / shift", draft.hoursPerDayText, model::setHoursPerDay)
                         },
@@ -152,7 +163,7 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
                         LightTextField(
                             label = "Days per week",
                             value = draft.daysPerWeekText,
-                            placeholder = "5",
+                            placeholder = EMPTY,
                             onClick = {
                                 edit("Days per week", draft.daysPerWeekText, model::setDaysPerWeek, allowDecimal = false)
                             },
