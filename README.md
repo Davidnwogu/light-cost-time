@@ -34,3 +34,7 @@ Ticked items were checked on a Light Phone III, 2026-12-10 (v0.1.0, SDK v0.4.2).
 - [ ] Largest price 999999999.99 with Paid hourly at 0.01 take-home for 1 hour wraps instead of being clipped.
 - [x] Settings persist after closing and reopening the tool.
 - [x] Install over an older build (raise `versionCode`).
+
+## Support
+
+If this tool is useful to you, you can [support my work on Ko-fi](https://ko-fi.com/dnwogu).
