@@ -4,7 +4,7 @@
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 "$DIR/scripts/sdk-worktree.sh"
-TAG="${LIGHT_SDK_TAG:-v0.4.2}"
+TAG="${LIGHT_SDK_TAG:-v0.4.8}"
 WORKTREE="${WORKTREE:-$HOME/workspace/light-sdk-$TAG-timecost}"
 # The Android Gradle jlink transform fails on newer JDKs (seen on 26); build with JDK 17.
 export JAVA_HOME="${LIGHT_JAVA_HOME:-$(/usr/libexec/java_home -v 17)}"

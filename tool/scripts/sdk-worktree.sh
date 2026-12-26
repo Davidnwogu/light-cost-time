@@ -3,7 +3,7 @@
 # Copy to <repo>/tool/scripts/ and set TAG and WORKTREE (or pass them as env vars).
 set -euo pipefail
 
-TAG="${LIGHT_SDK_TAG:-v0.4.2}"
+TAG="${LIGHT_SDK_TAG:-v0.4.8}"
 LIGHT_SDK_DIR="${LIGHT_SDK_DIR:-$HOME/workspace/light-sdk}"
 # One worktree per tool and tag: each worktree's :tool points at a single tool folder.
 WORKTREE="${WORKTREE:-$HOME/workspace/light-sdk-$TAG-timecost}"

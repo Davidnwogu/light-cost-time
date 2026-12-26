@@ -108,7 +108,7 @@ abstract class UploadToolTask : DefaultTask() {
     @get:Internal abstract val port: Property<Int>
 
     /**
-     * Optional full base URL (e.g. http://lightphone-0724.local:54448). Newer Tool Managers that
+     * Optional full base URL (e.g. http://<name>.local:54448). Newer Tool Managers that
      * show a `<name>.local:54448` address serve the same signed /api/ over plain HTTP on that
      * port; the default https://<ip>.my.local-ip.co:54449 doesn't reach them.
      */
