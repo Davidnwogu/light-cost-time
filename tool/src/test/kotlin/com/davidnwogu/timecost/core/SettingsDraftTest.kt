@@ -20,7 +20,7 @@ class SettingsDraftTest {
         SettingsDraft(PayType.PAYCHECK, take, "8", days, paycheckHoursText = hours)
 
     @Test fun commaDecimal() = assertEquals(BigDecimal("7.5"),
-        SettingsDraft(PayType.PAYCHECK, "17,50", "7,5", paycheckHoursText = "80").toSettings()?.hoursPerDay)
+        monthly("2200", hours = "7,5").toSettings()?.hoursPerDay)
 
     @Test fun validPaycheck() = assertEquals(
         PaySettings(PayType.PAYCHECK, BigDecimal("1240"), BigDecimal("8"), 5, BigDecimal("80")),
@@ -52,9 +52,24 @@ class SettingsDraftTest {
         ).forEach { assertNull(it.toSettings(), it.toString()) }
     }
 
-    @Test fun paycheckBlankDaysDefaultsToFive() {
-        assertEquals(5, paycheck(days = "").toSettings()?.daysPerWeek)
-        assertEquals(5, paycheck(days = "9").toSettings()?.daysPerWeek)
+    @Test fun paycheckDoesNotMakeUpDaysPerWeek() {
+        listOf("", "9").forEach {
+            val s = paycheck(days = it).toSettings()
+            assertNotNull(s, it); assertNull(s.daysPerWeek, it)
+        }
+    }
+
+    @Test fun paycheckDoesNotNeedHoursPerDay() {
+        listOf("", "0", "25").forEach {
+            val draft = paycheck().copy(hoursPerDayText = it)
+            assertFalse(draft.hoursPerDayNeeded, it)
+            assertNotNull(draft.toSettings(), it)
+        }
+    }
+
+    @Test fun paycheckKeepsValidHoursPerDay() {
+        // So that switching back to monthly pay doesn't lose it.
+        assertEquals(BigDecimal("12"), paycheck().copy(hoursPerDayText = "12").toSettings()?.hoursPerDay)
     }
 
     @Test fun paycheckKeepsValidDaysPerWeek() {

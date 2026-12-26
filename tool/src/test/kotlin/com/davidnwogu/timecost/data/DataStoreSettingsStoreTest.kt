@@ -37,6 +37,14 @@ class DataStoreSettingsStoreTest {
         assertEquals(monthly, store.load())
     }
 
+    @Test fun paycheckWithoutHoursPerDay() = runTest {
+        val store = newStore()
+        store.save(PaySettings(PayType.MONTHLY, BigDecimal("2200"), BigDecimal("8"), 5))
+        val paycheck = PaySettings(PayType.PAYCHECK, BigDecimal("1240"), paycheckHours = BigDecimal("80"))
+        store.save(paycheck)
+        assertEquals(paycheck, store.load())
+    }
+
     @Test fun oldHourlySettingsLoadAsUnset() = runTest {
         // Before 0.2.0 "HOURLY" stored a net hourly rate; it has no paycheck hours to convert.
         val ds = rawStore(createTempDirectory().resolve("settings.preferences_pb").toFile())

@@ -44,6 +44,14 @@ class CalculatorModelTest {
         assertEquals("$ 120", m.ui.value.priceDisplay); assertEquals("6 h 51 min", m.ui.value.result)
     }
 
+    @Test fun hourlyResultHasNoDays() = runTest {
+        // 15.50 an hour: 1200 takes 4645 min. Hours per day left over from monthly pay are ignored.
+        val hourly = PaySettings(PayType.PAYCHECK, BigDecimal("1240"), BigDecimal("8"), paycheckHours = BigDecimal("80"))
+        val m = CalculatorModel(FakeSettingsStore(hourly), Locale.US); m.reload()
+        listOf(D1, D2, D0, D0).forEach(m::press)
+        assertEquals("77 h 25 min", m.ui.value.result)
+    }
+
     @Test fun firstRunThenSavedSettings() = runTest {
         val store = FakeSettingsStore(null); val m = CalculatorModel(store, Locale.US)
         m.reload()

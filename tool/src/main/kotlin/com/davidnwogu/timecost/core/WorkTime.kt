@@ -20,20 +20,21 @@ fun workMinutes(price: BigDecimal, settings: PaySettings): Long {
         PayType.MONTHLY ->
             price.multiply(MINUTES_PER_HOUR)
                 .multiply(WEEKS_PER_YEAR)
-                .multiply(BigDecimal(settings.daysPerWeek))
-                .multiply(settings.hoursPerDay)
+                .multiply(BigDecimal(requireNotNull(settings.daysPerWeek)))
+                .multiply(requireNotNull(settings.hoursPerDay))
                 .divide(MONTHS_PER_YEAR.multiply(settings.amount), MathContext.DECIMAL128)
     }
     return minutes.setScale(0, RoundingMode.HALF_UP).longValueExact()
 }
 
-/** Formats [minutes] as days/hours/minutes, where a day is [hoursPerDay] hours. */
-fun formatWorkTime(minutes: Long, hoursPerDay: BigDecimal): String {
-    val dayMinutes = hoursPerDay.multiply(MINUTES_PER_HOUR)
-        .setScale(0, RoundingMode.HALF_UP).longValueExact()
-    val days = minutes / dayMinutes
-    val hours = minutes % dayMinutes / 60
-    val mins = minutes % dayMinutes % 60
+/** Formats [minutes] as days/hours/minutes, where a day is [hoursPerDay] hours; null means no days. */
+fun formatWorkTime(minutes: Long, hoursPerDay: BigDecimal?): String {
+    val dayMinutes = hoursPerDay?.multiply(MINUTES_PER_HOUR)
+        ?.setScale(0, RoundingMode.HALF_UP)?.longValueExact()
+    val days = if (dayMinutes == null) 0 else minutes / dayMinutes
+    val rest = if (dayMinutes == null) minutes else minutes % dayMinutes
+    val hours = rest / 60
+    val mins = rest % 60
     val parts = buildList {
         if (days > 0) add(if (days == 1L) "1 day" else "$days days")
         if (hours > 0) add("$hours h")

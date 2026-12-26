@@ -19,7 +19,7 @@ class DataStoreSettingsStore(private val dataStore: DataStore<Preferences>) : Se
         val hours = p[HOURS_PER_DAY]?.toBigDecimalOrNull()
         val days = p[DAYS_PER_WEEK]
         val paycheckHours = p[PAYCHECK_HOURS]?.toBigDecimalOrNull()
-        if (payType == null || amount == null || hours == null || days == null) {
+        if (payType == null || amount == null) {
             null
         } else {
             // Re-validate stored ranges; a hand-edited or corrupt value must not crash callers.
@@ -35,8 +35,10 @@ class DataStoreSettingsStore(private val dataStore: DataStore<Preferences>) : Se
         dataStore.edit {
             it[PAY_TYPE] = settings.payType.name
             it[AMOUNT] = settings.amount.toPlainString()
-            it[HOURS_PER_DAY] = settings.hoursPerDay.toPlainString()
-            it[DAYS_PER_WEEK] = settings.daysPerWeek
+            val hoursPerDay = settings.hoursPerDay
+            if (hoursPerDay == null) it.remove(HOURS_PER_DAY) else it[HOURS_PER_DAY] = hoursPerDay.toPlainString()
+            val daysPerWeek = settings.daysPerWeek
+            if (daysPerWeek == null) it.remove(DAYS_PER_WEEK) else it[DAYS_PER_WEEK] = daysPerWeek
             val paycheckHours = settings.paycheckHours
             if (paycheckHours == null) it.remove(PAYCHECK_HOURS) else it[PAYCHECK_HOURS] = paycheckHours.toPlainString()
         }

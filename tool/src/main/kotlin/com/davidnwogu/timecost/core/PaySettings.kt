@@ -12,8 +12,9 @@ enum class PayType { MONTHLY, PAYCHECK }
 data class PaySettings(
     val payType: PayType,
     val amount: BigDecimal,
-    val hoursPerDay: BigDecimal,
-    val daysPerWeek: Int = 5,
+    // Both are needed for MONTHLY; for PAYCHECK they are only kept in case the user switches back.
+    val hoursPerDay: BigDecimal? = null,
+    val daysPerWeek: Int? = null,
     /** Hours worked for [amount]; set for PAYCHECK only. */
     val paycheckHours: BigDecimal? = null,
 )

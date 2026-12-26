@@ -2,6 +2,7 @@ package com.davidnwogu.timecost.calc
 
 import com.davidnwogu.timecost.core.PadKey
 import com.davidnwogu.timecost.core.PaySettings
+import com.davidnwogu.timecost.core.PayType
 import com.davidnwogu.timecost.core.PriceEntry
 import com.davidnwogu.timecost.core.formatPriceDisplay
 import com.davidnwogu.timecost.core.formatWorkTime
@@ -50,7 +51,9 @@ class CalculatorModel(
         val amount = entry.amount
         val result = if (s != null && amount != null) {
             try {
-                formatWorkTime(workMinutes(amount, s), s.hoursPerDay)
+                // Hourly pay isn't asked for a day's length, and shifts vary, so it shows no days.
+                val dayLength = if (s.payType == PayType.MONTHLY) s.hoursPerDay else null
+                formatWorkTime(workMinutes(amount, s), dayLength)
             } catch (e: ArithmeticException) {
                 null
             }

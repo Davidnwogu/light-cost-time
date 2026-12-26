@@ -138,16 +138,16 @@ class SettingsScreen(sealedActivity: SealedLightActivity) :
                             },
                         )
                     }
-                    NumberField(
-                        label = "Hours per workday / shift",
-                        value = draft.hoursPerDayText,
-                        hint = "Enter the hours you work in a day, e.g. 8",
-                        showHint = draft.hoursPerDayNeeded,
-                        onClick = {
-                            edit("Hours per workday / shift", draft.hoursPerDayText, model::setHoursPerDay)
-                        },
-                    )
                     if (draft.payType == PayType.MONTHLY) {
+                        NumberField(
+                            label = "Hours per workday / shift",
+                            value = draft.hoursPerDayText,
+                            hint = "Enter the hours you work in a day, e.g. 8",
+                            showHint = draft.hoursPerDayNeeded,
+                            onClick = {
+                                edit("Hours per workday / shift", draft.hoursPerDayText, model::setHoursPerDay)
+                            },
+                        )
                         NumberField(
                             label = "Days per week",
                             value = draft.daysPerWeekText,

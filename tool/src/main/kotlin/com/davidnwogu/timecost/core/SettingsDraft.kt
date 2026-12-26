@@ -11,7 +11,8 @@ data class SettingsDraft(
 ) {
     // Each is true while the chosen pay type uses that field and it is empty, 0 or out of range.
     val amountNeeded: Boolean get() = parseAmount(amountText) == null
-    val hoursPerDayNeeded: Boolean get() = parseHoursPerDay(hoursPerDayText) == null
+    val hoursPerDayNeeded: Boolean
+        get() = payType == PayType.MONTHLY && parseHoursPerDay(hoursPerDayText) == null
     val daysPerWeekNeeded: Boolean
         get() = payType == PayType.MONTHLY && parseDaysPerWeek(daysPerWeekText) == null
     val paycheckHoursNeeded: Boolean
@@ -20,9 +21,12 @@ data class SettingsDraft(
     /** Returns validated settings, or null if any field is invalid. */
     fun toSettings(): PaySettings? {
         val amount = parseAmount(amountText) ?: return null
-        val hours = parseHoursPerDay(hoursPerDayText) ?: return null
+        val hours = when (payType) {
+            PayType.PAYCHECK -> parseHoursPerDay(hoursPerDayText)
+            PayType.MONTHLY -> parseHoursPerDay(hoursPerDayText) ?: return null
+        }
         val days = when (payType) {
-            PayType.PAYCHECK -> parseDaysPerWeek(daysPerWeekText) ?: 5
+            PayType.PAYCHECK -> parseDaysPerWeek(daysPerWeekText)
             PayType.MONTHLY -> parseDaysPerWeek(daysPerWeekText) ?: return null
         }
         val paycheckHours = when (payType) {
@@ -65,8 +69,8 @@ data class SettingsDraft(
         fun from(s: PaySettings) = SettingsDraft(
             payType = s.payType,
             amountText = s.amount.toPlainString(),
-            hoursPerDayText = s.hoursPerDay.toPlainString(),
-            daysPerWeekText = s.daysPerWeek.toString(),
+            hoursPerDayText = s.hoursPerDay?.toPlainString() ?: "",
+            daysPerWeekText = s.daysPerWeek?.toString() ?: "",
             paycheckHoursText = s.paycheckHours?.toPlainString() ?: "",
         )
     }

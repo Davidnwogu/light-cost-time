@@ -27,14 +27,23 @@ class SettingsModelTest {
 
     @Test fun saveWritesStore() = runTest {
         val store = FakeSettingsStore(null); val m = SettingsModel(store); m.load()
-        m.setPayType(PayType.PAYCHECK); m.setAmount("1240"); m.setHoursPerDay("12")
+        m.setPayType(PayType.PAYCHECK); m.setAmount("1240")
         assertFalse(m.canSave.value) // no paycheck hours yet
         m.setPaycheckHours("80")
         assertTrue(m.canSave.value); assertTrue(m.save())
         assertEquals(
-            PaySettings(PayType.PAYCHECK, BigDecimal("1240"), BigDecimal("12"), paycheckHours = BigDecimal("80")),
+            PaySettings(PayType.PAYCHECK, BigDecimal("1240"), paycheckHours = BigDecimal("80")),
             store.settings,
         )
+    }
+
+    @Test fun monthlyFieldsStartEmptyAfterSavingHourly() = runTest {
+        val store = FakeSettingsStore(null); val m = SettingsModel(store); m.load()
+        m.setPayType(PayType.PAYCHECK); m.setAmount("1240"); m.setPaycheckHours("80"); assertTrue(m.save())
+        val reopened = SettingsModel(store); reopened.load(); reopened.setPayType(PayType.MONTHLY)
+        val draft = reopened.draft.value
+        assertEquals("", draft.daysPerWeekText); assertEquals("", draft.hoursPerDayText)
+        assertTrue(draft.daysPerWeekNeeded); assertFalse(reopened.canSave.value)
     }
 
     @Test fun invalidDoesNotSave() = runTest {

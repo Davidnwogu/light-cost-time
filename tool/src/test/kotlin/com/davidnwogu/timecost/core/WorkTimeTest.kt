@@ -47,6 +47,11 @@ class WorkTimeTest {
         assertEquals("2 days 3 h 10 min", formatWorkTime(1150, eight))
         assertEquals("2 days", formatWorkTime(960, eight))
     }
+    @Test fun formatsWithoutDays() {
+        assertEquals("< 1 min", formatWorkTime(0, null))
+        assertEquals("8 h", formatWorkTime(480, null))
+        assertEquals("387 h 6 min", formatWorkTime(23226, null))
+    }
     @Test fun shiftDays() {
         val twelve = BigDecimal("12")
         assertEquals("10 h", formatWorkTime(600, twelve))

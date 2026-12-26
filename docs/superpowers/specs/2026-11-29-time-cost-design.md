@@ -67,7 +67,7 @@ tool trust/approval; sideloading with an uploaded developer key is still an allo
 
 - Pay type: **Monthly net salary** / **Hourly net rate**
 - Amount (monthly salary or hourly rate, per pay type)
-- Hours per workday / shift — default 8, both pay types (defines a "day" in the output; e.g. a
+- Hours per workday / shift — default 8 (monthly only since 0.4.0, see below; defines a "day" in the output; e.g. a
   nurse on 12 h shifts sets 12, so 30 h of work shows as `2 days 6 h`)
 - Days per week — default 5 (monthly only; hidden for hourly)
 - Save is disabled until the amount is > 0. Number fields use the standard keyboard editor.
@@ -84,7 +84,11 @@ Examples:
 - €2,200/month, 8 h × 5 days → ≈ €12.69/h; €120 → 567 min → `1 day 1 h 27 min`.
 - $17.50/h; $120 → 411 min → `6 h 51 min`.
 
-## Output format (same for both pay types)
+## Output format
+
+Since 0.4.0 (2026-12-26), hourly pay shows hours and minutes only, never days, and doesn't ask for
+hours per workday: the field was only used to split hours into days, looked redundant next to the
+paycheck hours, and days can't be derived from paycheck hours. The day rows below are for monthly pay.
 
 | minutes | shown |
 |---|---|
