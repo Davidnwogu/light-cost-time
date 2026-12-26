@@ -6,8 +6,8 @@ set -euo pipefail
 TAG="${LIGHT_SDK_TAG:-v0.4.2}"
 LIGHT_SDK_DIR="${LIGHT_SDK_DIR:-$HOME/workspace/light-sdk}"
 # One worktree per tool and tag: each worktree's :tool points at a single tool folder.
-WORKTREE="${WORKTREE:-$HOME/workspace/light-sdk-$TAG-costtime}"
-REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+WORKTREE="${WORKTREE:-$HOME/workspace/light-sdk-$TAG-timecost}"
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
 
 if [ ! -d "$WORKTREE" ]; then
   git -C "$LIGHT_SDK_DIR" fetch --tags
